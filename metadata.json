@@ -1,0 +1,6 @@
+{
+  "name": "CS701 ArchNotes",
+  "description": "RGPV CS701 Software Architectures Unit 1 interactive study guide with exam-ready notes, redrawable diagrams, and revision tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
