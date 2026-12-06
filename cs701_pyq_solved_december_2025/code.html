@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS701 PYQ Solved — December 2025</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97707',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#00236F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E3A8A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#4B1C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCB',
+        'light-on-tertiary-container': '#341100',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F7',
+        'light-on-background': '#1A1C1B',
+        'light-surface': '#F9F9F7',
+        'light-surface-dim': '#DADAD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F2',
+        'light-surface-container': '#EEEEEC',
+        'light-surface-container-high': '#E8E8E6',
+        'light-surface-container-highest': '#E2E3E1',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#E1E1EF',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#757682',
+        'light-outline-variant': '#C5C5D3',
+        'light-inverse-surface': '#2F3130',
+        'light-inverse-on-surface': '#F1F1EF',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#05297A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#FFB691',
+        'dark-on-tertiary': '#552000',
+        'dark-tertiary-container': '#6E2C00',
+        'dark-on-tertiary-container': '#FFDBCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121413',
+        'dark-on-background': '#E2E3E1',
+        'dark-surface': '#121413',
+        'dark-surface-dim': '#121413',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1E201F',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333534',
+        'dark-on-surface': '#E2E3E1',
+        'dark-surface-variant': '#444651',
+        'dark-on-surface-variant': '#C5C5D3',
+        'dark-outline': '#8F909D',
+        'dark-outline-variant': '#444651',
+        'dark-inverse-surface': '#E2E3E1',
+        'dark-inverse-on-surface': '#2F3130',
+        'dark-inverse-primary': '#4059AA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:grid lg:grid-cols-[18rem_1fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">architecture</span>
+            <span class="font-headline text-headline-sm text-light-primary">CS701 ArchNotes</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant">RGPV Bhopal · VII-Sem CSE</p>
+        </div>
+        <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" aria-label="Course &amp; PYQ Navigation" class="hidden lg:flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant px-gutter-sm">PREVIOUS YEAR PAPERS</span>
+          <a href="../cs701_pyq_solved_november_2023/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Nov 2023 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+          <a href="../cs701_pyq_solved_december_2024/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Dec 2024 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+          <a href="../cs701_pyq_solved_june_2025/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Jun 2025 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+          <a href="#top" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-primary text-light-primary font-label text-label-lg">
+            <span>Dec 2025 (Solved)</span><span class="tabular-nums text-body-sm">8 Qs</span>
+          </a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-md text-light-on-surface-variant px-gutter-sm">SYLLABUS UNITS</span>
+          <a href="../cs701_unit_1_software_architecture_foundations/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 1 · Foundations &amp; ABC</a>
+          <a href="../cs701_unit_2_models_architectural_styles/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 2 · Models &amp; Styles</a>
+          <a href="../cs701_unit_3_implementation_technologies_middleware/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 3 · Tech &amp; Middleware</a>
+          <a href="../cs701_unit_4_architecture_analysis_design/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 4 · Analysis &amp; ATAM</a>
+          <a href="../cs701_unit_5_architecture_documentation/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 5 · Documentation</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main id="top" class="min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">DEC 2025</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-md">CS-701 (GS) · 70 Marks</span>
+          </div>
+          <span class="font-label text-label-md text-light-on-surface-variant">All 8 Questions Solved</span>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+        <section class="flex flex-col gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant">
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+            RGPV CS-701 (GS) — December 2025 Solved Paper
+          </h1>
+          <p class="text-body-lg text-light-on-surface-variant text-pretty">
+            Complete point-by-point solutions for all 8 questions from the December 2025 examination paper.
+          </p>
+        </section>
+
+        <!-- Q1 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 1</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">1(a) What are software components and connectors? Give examples.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Components</strong> are computational units and data stores (e.g., OrderService, PostgreSQL DB). <strong>Connectors</strong> mediate interaction and communication between components (e.g., HTTP/REST, JDBC pool, Kafka event bus, Unix pipes).</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">1(b) What is a software quality model? Explain its importance in software development.</h3>
+            <p class="text-body-md text-light-on-surface">A framework (e.g., ISO 9126, McCall&#39;s) defining measurable quality attributes (Functionality, Reliability, Usability, Efficiency, Maintainability, Portability). It is important because it turns vague goals into testable architectural requirements and guides tradeoff decisions.</p>
+          </div>
+        </article>
+
+        <!-- Q2 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 2</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">2(a) What is Microservices architecture and how is it different from Monolithic architecture?</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Microservices</strong> decompose an application into small, independently deployable services with separate databases; a <strong>Monolith</strong> packages all modules into a single deployable unit sharing one DB. Microservices offer independent scaling and fault isolation at the cost of distributed network complexity.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">2(b) What is REST architecture? How is it used in web services?</h3>
+            <p class="text-body-md text-light-on-surface"><strong>REST (Representational State Transfer)</strong> models resources via URIs and manipulates them over stateless HTTP verbs (GET, POST, PUT, DELETE) returning JSON/XML representations—making web services cacheable, scalable, and platform-independent.</p>
+          </div>
+        </article>
+
+        <!-- Q3 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 3</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">3(a) How do Node.js and AngularJS help in building modern web applications?</h3>
+            <p class="text-body-md text-light-on-surface"><strong>AngularJS</strong> powers the frontend SPA with two-way data binding and modular directives, while <strong>Node.js</strong> powers the backend with non-blocking, event-driven I/O—enabling full-stack JavaScript with JSON end-to-end.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">3(b) Discuss the use of J2EE components like JSP, Servlets and EJBs in enterprise applications.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>JSP</strong> renders dynamic HTML views, <strong>Servlets</strong> act as HTTP request controllers, and <strong>EJBs</strong> encapsulate transactional business logic (Session Beans), persistence (Entity/JPA), and async messaging (Message-Driven Beans).</p>
+          </div>
+        </article>
+
+        <!-- Q4 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 4</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">4(a) Explain the life-cycle view of architecture design.</h3>
+            <p class="text-body-md text-light-on-surface">Architecture evolves across the SDLC: Requirements &amp; Quality Drivers → Design (ADD) → Early Review (ARID) → Implementation &amp; Evaluation (ATAM) → Economic Evolution (CBAM) → Documentation &amp; Maintenance.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">4(b) Explain ARID and Attribute-Driven Design (ADD) methods.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>ARID</strong> validates partial designs early via developer coding exercises; <strong>ADD</strong> recursively decomposes architectural elements using quality attribute tactics and patterns.</p>
+          </div>
+        </article>
+
+        <!-- Q5 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 5</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">5(a) How do you document software interfaces and the behaviour of software elements?</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Interfaces:</strong> Document identity, provided/required resources, data types, exceptions, and quality guarantees. <strong>Behavior:</strong> Document interaction order and state changes using <em>Traces</em> (Sequence diagrams) and <em>State-based models</em> (Statecharts).</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">5(b) What are the principles of sound software architecture documentation?</h3>
+            <p class="text-body-md text-light-on-surface">(1) Write for the reader, (2) Avoid repetition, (3) Avoid ambiguity, (4) Standard organization, (5) Record rationale, (6) Keep current, (7) Review for fitness.</p>
+          </div>
+        </article>
+
+        <!-- Q6 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 6</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">6(a) What are the challenges faced by businesses while implementing e-commerce solutions?</h3>
+            <p class="text-body-md text-light-on-surface">Key challenges: Payment security &amp; fraud prevention, high-traffic scalability during sales, inventory synchronization across channels, regulatory compliance (GDPR/PCI-DSS), and customer trust/UX.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">6(b) Compare Microsoft and Java technologies in terms of web application development.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Java (J2EE/Spring):</strong> Cross-platform, open-source ecosystem, strong enterprise portability. <strong>Microsoft (.NET/ASP.NET):</strong> Tight Visual Studio/Azure integration, C# productivity, strong Windows enterprise tooling (now cross-platform via .NET Core).</p>
+          </div>
+        </article>
+
+        <!-- Q7 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 7</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">7(a) What is IP addressing and why is it important in networking?</h3>
+            <p class="text-body-md text-light-on-surface">An <strong>IP address</strong> (IPv4 32-bit / IPv6 128-bit) uniquely identifies a host/interface on a network. It enables packet routing across networks, host-to-host delivery, and DNS name resolution.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">7(b) How does Public-Private Partnership (PPP) help in e-governance?</h3>
+            <p class="text-body-md text-light-on-surface">PPP combines government policy/reach with private-sector capital, technical expertise, and operational efficiency—accelerating citizen portals (e.g., Passport Seva, digital tax filing) with better uptime and scalability.</p>
+          </div>
+        </article>
+
+        <!-- Q8 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 8 — Short Notes (All 4 Solved)</h2>
+          <ul class="list-disc pl-gutter-lg flex flex-col gap-gutter-xs text-body-md text-light-on-surface">
+            <li><strong>(a) C2C (Consumer-to-Consumer):</strong> Direct transactions between consumers mediated by an online platform (e.g., OLX, eBay).</li>
+            <li><strong>(b) Smart Card:</strong> Plastic card embedded with a microprocessor/memory chip for secure authentication, transit, and EMV payments.</li>
+            <li><strong>(c) Digital Signature:</strong> Cryptographic hash signed with a private key ensuring message authenticity, integrity, and non-repudiation.</li>
+            <li><strong>(d) Cookies:</strong> Small key-value data stored by a web browser on the client to maintain session state, preferences, and authentication tokens.</li>
+          </ul>
+        </article>
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const t = document.getElementById('mobile-nav-toggle');
+      const n = document.getElementById('sidebar-nav');
+      if (t && n) t.addEventListener('click', function () { n.classList.toggle('hidden'); n.classList.toggle('flex'); });
+    })();
+  </script>
+
+
+</body></html>

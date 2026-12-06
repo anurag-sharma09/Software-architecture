@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS701 Software Architectures — Unit 3 Study Guide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97707',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#00236F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E3A8A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#4B1C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCB',
+        'light-on-tertiary-container': '#341100',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F7',
+        'light-on-background': '#1A1C1B',
+        'light-surface': '#F9F9F7',
+        'light-surface-dim': '#DADAD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F2',
+        'light-surface-container': '#EEEEEC',
+        'light-surface-container-high': '#E8E8E6',
+        'light-surface-container-highest': '#E2E3E1',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#E1E1EF',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#757682',
+        'light-outline-variant': '#C5C5D3',
+        'light-inverse-surface': '#2F3130',
+        'light-inverse-on-surface': '#F1F1EF',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#05297A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#FFB691',
+        'dark-on-tertiary': '#552000',
+        'dark-tertiary-container': '#6E2C00',
+        'dark-on-tertiary-container': '#FFDBCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121413',
+        'dark-on-background': '#E2E3E1',
+        'dark-surface': '#121413',
+        'dark-surface-dim': '#121413',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1E201F',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333534',
+        'dark-on-surface': '#E2E3E1',
+        'dark-surface-variant': '#444651',
+        'dark-on-surface-variant': '#C5C5D3',
+        'dark-outline': '#8F909D',
+        'dark-outline-variant': '#444651',
+        'dark-inverse-surface': '#E2E3E1',
+        'dark-inverse-on-surface': '#2F3130',
+        'dark-inverse-primary': '#4059AA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:grid lg:grid-cols-[18rem_1fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <aside id="syllabus-sidebar" class="bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">architecture</span>
+            <span class="font-headline text-headline-sm text-light-primary">CS701 ArchNotes</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant">RGPV Bhopal · VII-Sem CSE</p>
+        </div>
+        <button id="mobile-nav-toggle" type="button" aria-label="Toggle syllabus navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Unit 3 Progress</span>
+          <span id="progress-count" class="font-label text-label-md text-light-primary tabular-nums">0 / 4 revised</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+          <div id="progress-bar" class="h-full bg-light-primary transition-all duration-surface-enter" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" aria-label="Course Units" class="hidden lg:flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant px-gutter-sm">SYLLABUS UNITS</span>
+
+          <a href="../cs701_unit_1_software_architecture_foundations/code.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant transition-colors">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md">U1</span>
+              <span class="font-label text-label-lg text-light-on-surface">Foundations &amp; ABC</span>
+            </div>
+            <span class="text-body-sm text-light-on-surface-variant tabular-nums">7</span>
+          </a>
+
+          <a href="../cs701_unit_2_models_architectural_styles/code.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant transition-colors">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md">U2</span>
+              <span class="font-label text-label-lg text-light-on-surface">Models &amp; Styles</span>
+            </div>
+            <span class="text-body-sm text-light-on-surface-variant tabular-nums">5</span>
+          </a>
+
+          <!-- Active Unit 3 -->
+          <div class="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <a href="#unit-3-top" class="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">U3</span>
+                <span class="font-label text-label-lg text-light-primary">Tech &amp; Middleware</span>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-[18px]" aria-hidden="true">expand_more</span>
+            </a>
+            <ul class="flex flex-col gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant ml-gutter-sm">
+              <li><a href="#topic-3-1" class="block py-gutter-xs px-gutter-sm rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors">3.1 ADLs</a></li>
+              <li><a href="#topic-3-2" class="block py-gutter-xs px-gutter-sm rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors">3.2 Struts, Hibernate, Node, Angular</a></li>
+              <li><a href="#topic-3-3" class="block py-gutter-xs px-gutter-sm rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors">3.3 J2EE (JSP, Servlets, EJB)</a></li>
+              <li><a href="#topic-3-4" class="block py-gutter-xs px-gutter-sm rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors">3.4 Middleware &amp; Role of UML</a></li>
+            </ul>
+          </div>
+
+          <a href="../cs701_unit_4_architecture_analysis_design/code.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant transition-colors">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md">U4</span>
+              <span class="font-label text-label-lg text-light-on-surface">Analysis &amp; ATAM</span>
+            </div>
+            <span class="text-body-sm text-light-on-surface-variant tabular-nums">5</span>
+          </a>
+
+          <a href="../cs701_unit_5_architecture_documentation/code.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant transition-colors">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md">U5</span>
+              <span class="font-label text-label-lg text-light-on-surface">Documentation</span>
+            </div>
+            <span class="text-body-sm text-light-on-surface-variant tabular-nums">4</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="mt-auto hidden lg:flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant">
+        <span class="font-label text-label-md text-light-on-surface-variant">TEXTBOOK (J2EE)</span>
+        <p class="text-body-sm text-light-on-surface text-pretty">Jim Keogh — <em>J2EE: The Complete Reference</em></p>
+      </div>
+    </aside>
+
+    <main id="unit-3-top" class="min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">UNIT 3</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-md">Pen-Paper Exam Guide</span>
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Reading mode">
+            <button id="mode-full-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change">Full Theory</button>
+            <button id="mode-quick-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">Quick Revision</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin py-gutter-xl flex flex-col gap-section">
+        <section class="flex flex-col gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+            Unit 3: Implementation Technologies, Middleware &amp; UML
+          </h1>
+          <p class="text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            How architectural blueprints are realized using ADLs, Web/Enterprise frameworks (Struts, Hibernate, Node.js, AngularJS, J2EE), middleware (JDBC, JNDI, JMS, RMI, CORBA), and UML.
+          </p>
+        </section>
+
+        <!-- 3.1 ADLs -->
+        <section id="topic-3-1" class="flex flex-col gap-gutter-lg pb-section border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-secondary">TOPIC 3.1 · FORMAL NOTATION</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">Software Architecture Description Languages (ADLs)</h2>
+            </div>
+            <button type="button" data-topic-toggle="3.1" class="revise-btn inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span><span>Mark Revised</span>
+            </button>
+          </div>
+
+          <div class="bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] shrink-0 mt-0.5" aria-hidden="true">lightbulb</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg">How to understand it</span>
+              <p class="text-body-md text-pretty">Boxes-and-arrows on a whiteboard are ambiguous. An ADL is a formal language (like code for architecture) that strictly defines <strong>Components</strong>, <strong>Connectors</strong>, and <strong>Configurations</strong> so tools can verify deadlocks or mismatches before coding.</p>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <ul class="list-disc pl-gutter-lg flex flex-col gap-gutter-xs text-body-md text-light-on-surface">
+              <li><strong>Core Elements:</strong> Components (ports), Connectors (roles), and Architectural Configuration (attachments).</li>
+              <li><strong>Popular ADLs:</strong> <strong>Acme</strong> (interchange language), <strong>Wright</strong> (formal CSP behavior), <strong>Rapide</strong> (event simulation), <strong>C2</strong> (UI-focused).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3.2 Struts, Hibernate, Node.js, AngularJS -->
+        <section id="topic-3-2" class="flex flex-col gap-gutter-lg pb-section border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-secondary">TOPIC 3.2 · APPLICATION FRAMEWORKS</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">Struts, Hibernate, Node.js &amp; AngularJS</h2>
+            </div>
+            <button type="button" data-topic-toggle="3.2" class="revise-btn inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span><span>Mark Revised</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">Apache Struts (Java MVC2)</h3>
+              <p class="text-body-md text-light-on-surface">Uses a central Front Controller (<code>ActionServlet</code>) that routes HTTP requests to <code>Action</code> classes and returns JSP views via <code>struts-config.xml</code>.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">Hibernate (ORM Layer)</h3>
+              <p class="text-body-md text-light-on-surface">Maps Java objects to relational DB tables (<code>SessionFactory</code>, <code>Session</code>, HQL) eliminating boilerplate JDBC SQL code.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">Node.js (Event-Driven Runtime)</h3>
+              <p class="text-body-md text-light-on-surface">Single-threaded, non-blocking I/O built on Chrome V8. Ideal for high-concurrency I/O apps (chat, REST APIs) via Event Loop.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">AngularJS (Client-Side MVW)</h3>
+              <p class="text-body-md text-light-on-surface">Builds Single Page Applications (SPAs) with two-way data binding (<code>$scope</code>), directives, and dependency injection.</p>
+            </article>
+          </div>
+
+          <figure class="full-only bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <figcaption class="font-headline text-headline-sm text-light-on-surface">Diagram: Node.js Single-Threaded Event Loop Architecture</figcaption>
+            <svg viewBox="0 0 760 130" class="w-full h-auto" role="img" aria-label="Node.js Event Loop diagram">
+              <rect x="20" y="34" width="140" height="56" rx="8" fill="#F4F4F2" stroke="#00236F" stroke-width="1.5"></rect><text x="90" y="66" text-anchor="middle" fill="#00236F" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Client Requests</text>
+              <line x1="160" y1="62" x2="215" y2="62" stroke="#00236F" stroke-width="2"></line>
+              <rect x="215" y="34" width="140" height="56" rx="8" fill="#FFEDE3" stroke="#D97707" stroke-width="2"></rect><text x="285" y="66" text-anchor="middle" fill="#4D2600" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Event Queue</text>
+              <line x1="355" y1="62" x2="410" y2="62" stroke="#00236F" stroke-width="2"></line>
+              <rect x="410" y="34" width="140" height="56" rx="8" fill="#00236F"></rect><text x="480" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Event Loop</text>
+              <line x1="550" y1="62" x2="600" y2="62" stroke="#D97707" stroke-width="2"></line>
+              <rect x="600" y="34" width="140" height="56" rx="8" fill="#F4F4F2" stroke="#1E3A8A" stroke-width="1.5"></rect><text x="670" y="58" text-anchor="middle" fill="#00236F" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Worker Pool</text><text x="670" y="76" text-anchor="middle" fill="#444651" font-size="11">(Async DB/File I/O)</text>
+            </svg>
+          </figure>
+        </section>
+
+        <!-- 3.3 J2EE -->
+        <section id="topic-3-3" class="flex flex-col gap-gutter-lg pb-section border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-secondary">TOPIC 3.3 · ENTERPRISE JAVA</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">J2EE Stack: JSP, Servlets &amp; EJBs</h2>
+            </div>
+            <button type="button" data-topic-toggle="3.3" class="revise-btn inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span><span>Mark Revised</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">Servlets</h3>
+              <p class="text-body-sm text-light-on-surface text-pretty">Server-side Java controllers handling HTTP requests. Lifecycle: <code>init()</code> → <code>service()</code> → <code>destroy()</code>.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">JSP</h3>
+              <p class="text-body-sm text-light-on-surface text-pretty">JavaServer Pages: HTML + embedded Java compiled into Servlets at runtime for the View tier.</p>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-headline-sm text-light-primary">EJBs</h3>
+              <p class="text-body-sm text-light-on-surface text-pretty">Enterprise JavaBeans: <strong>Session</strong> (workflow), <strong>Entity/JPA</strong> (data), and <strong>Message-Driven</strong> (async JMS).</p>
+            </article>
+          </div>
+
+          <figure class="full-only bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <figcaption class="font-headline text-headline-sm text-light-on-surface">Diagram: J2EE Multi-Tier Enterprise Architecture</figcaption>
+            <svg viewBox="0 0 760 130" class="w-full h-auto" role="img" aria-label="J2EE Multi-Tier Architecture">
+              <rect x="20" y="32" width="130" height="60" rx="8" fill="#F4F4F2" stroke="#1E3A8A"></rect><text x="85" y="58" text-anchor="middle" fill="#00236F" font-size="12" font-weight="700">Client Tier</text><text x="85" y="76" text-anchor="middle" fill="#444651" font-size="10">Browser / Applet</text>
+              <line x1="150" y1="62" x2="195" y2="62" stroke="#D97707" stroke-width="2"></line>
+              <rect x="195" y="32" width="150" height="60" rx="8" fill="#FFEDE3" stroke="#D97707"></rect><text x="270" y="58" text-anchor="middle" fill="#4D2600" font-size="12" font-weight="700">Web Tier</text><text x="270" y="76" text-anchor="middle" fill="#4D2600" font-size="10">JSP + Servlets (Struts)</text>
+              <line x1="345" y1="62" x2="390" y2="62" stroke="#D97707" stroke-width="2"></line>
+              <rect x="390" y="32" width="160" height="60" rx="8" fill="#00236F"></rect><text x="470" y="58" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Business Tier</text><text x="470" y="76" text-anchor="middle" fill="#DCE1FF" font-size="10">EJBs + JMS + RMI</text>
+              <line x1="550" y1="62" x2="595" y2="62" stroke="#D97707" stroke-width="2"></line>
+              <rect x="595" y="32" width="145" height="60" rx="8" fill="#F4F4F2" stroke="#1E3A8A"></rect><text x="667" y="58" text-anchor="middle" fill="#00236F" font-size="12" font-weight="700">EIS / Data Tier</text><text x="667" y="76" text-anchor="middle" fill="#444651" font-size="10">JDBC / Hibernate / DB</text>
+            </svg>
+          </figure>
+        </section>
+
+        <!-- 3.4 Middleware & UML -->
+        <section id="topic-3-4" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-secondary">TOPIC 3.4 · CONNECTIVITY &amp; MODELING</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">Middleware (JDBC, JNDI, JMS, RMI, CORBA) &amp; Role of UML</h2>
+            </div>
+            <button type="button" data-topic-toggle="3.4" class="revise-btn inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radio_button_unchecked</span><span>Mark Revised</span>
+            </button>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <ul class="list-disc pl-gutter-lg flex flex-col gap-gutter-xs text-body-md text-light-on-surface">
+              <li><strong>JDBC (Java Database Connectivity):</strong> Standard API for SQL execution using DriverManager, Connection, Statement, and ResultSet (4 Driver Types: Type-1 Bridge to Type-4 Pure Java).</li>
+              <li><strong>JNDI (Java Naming &amp; Directory Interface):</strong> Directory lookup service allowing components to locate DataSources, EJBs, and JMS queues by logical name instead of hardcoded IPs.</li>
+              <li><strong>JMS (Java Message Service):</strong> Asynchronous MOM (Message-Oriented Middleware) supporting <strong>Point-to-Point (Queues)</strong> and <strong>Publish-Subscribe (Topics)</strong>.</li>
+              <li><strong>RMI (Remote Method Invocation):</strong> Java-to-Java RPC using a client-side <strong>Stub</strong> and server-side <strong>Skeleton</strong> over JRMP/IIOP.</li>
+              <li><strong>CORBA (Common Object Request Broker Architecture):</strong> Language-independent distributed objects using <strong>IDL</strong> (Interface Definition Language) and <strong>ORB</strong> (Object Request Broker).</li>
+              <li><strong>Role of UML in Architecture:</strong> Bridges human stakeholders and code—<em>Structural</em> (Class, Component, Deployment) and <em>Behavioral</em> (Use Case, Sequence, Activity, Statechart).</li>
+            </ul>
+          </div>
+
+          <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+              <span class="font-headline text-headline-sm text-light-primary">7-Mark RGPV Exam Answer Blueprint: Unit 3 Strategy</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline-variant text-body-md text-light-on-surface">
+              For J2EE or Middleware questions, always draw the 4-tier J2EE stack diagram, list the Servlet lifecycle (<code>init</code>, <code>service</code>, <code>destroy</code>), and contrast RMI (Java-only) vs CORBA (multi-language via IDL).
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const mobileToggle = document.getElementById('mobile-nav-toggle');
+      const sidebarNav = document.getElementById('sidebar-nav');
+      if (mobileToggle && sidebarNav) {
+        mobileToggle.addEventListener('click', function () {
+          sidebarNav.classList.toggle('hidden');
+          sidebarNav.classList.toggle('flex');
+        });
+      }
+      const modeFullBtn = document.getElementById('mode-full-btn');
+      const modeQuickBtn = document.getElementById('mode-quick-btn');
+      const fullOnlyEls = document.querySelectorAll('.full-only');
+      function setMode(quick) {
+        fullOnlyEls.forEach(function (el) { el.classList.toggle('hidden', quick); });
+        modeQuickBtn.className = quick
+          ? 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change'
+          : 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change';
+        modeFullBtn.className = !quick
+          ? 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change'
+          : 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change';
+      }
+      if (modeFullBtn && modeQuickBtn) {
+        modeFullBtn.addEventListener('click', function () { setMode(false); });
+        modeQuickBtn.addEventListener('click', function () { setMode(true); });
+      }
+      const reviseBtns = document.querySelectorAll('.revise-btn');
+      const progressCount = document.getElementById('progress-count');
+      const progressBar = document.getElementById('progress-bar');
+      const revisedSet = new Set();
+      reviseBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-topic-toggle');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const label = btn.querySelector('span:last-child');
+          if (revisedSet.has(id)) {
+            revisedSet.delete(id); icon.textContent = 'radio_button_unchecked'; label.textContent = 'Mark Revised';
+            btn.classList.remove('bg-light-secondary-container', 'text-light-on-secondary-container');
+          } else {
+            revisedSet.add(id); icon.textContent = 'check_circle'; label.textContent = 'Revised';
+            btn.classList.add('bg-light-secondary-container', 'text-light-on-secondary-container');
+          }
+          progressCount.textContent = revisedSet.size + ' / 4 revised';
+          progressBar.style.width = Math.round((revisedSet.size / 4) * 100) + '%';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

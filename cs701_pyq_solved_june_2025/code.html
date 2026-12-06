@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS701 PYQ Solved — June 2025</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97707',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#00236F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E3A8A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#4B1C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCB',
+        'light-on-tertiary-container': '#341100',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F7',
+        'light-on-background': '#1A1C1B',
+        'light-surface': '#F9F9F7',
+        'light-surface-dim': '#DADAD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F2',
+        'light-surface-container': '#EEEEEC',
+        'light-surface-container-high': '#E8E8E6',
+        'light-surface-container-highest': '#E2E3E1',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#E1E1EF',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#757682',
+        'light-outline-variant': '#C5C5D3',
+        'light-inverse-surface': '#2F3130',
+        'light-inverse-on-surface': '#F1F1EF',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#05297A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#FFB691',
+        'dark-on-tertiary': '#552000',
+        'dark-tertiary-container': '#6E2C00',
+        'dark-on-tertiary-container': '#FFDBCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121413',
+        'dark-on-background': '#E2E3E1',
+        'dark-surface': '#121413',
+        'dark-surface-dim': '#121413',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1E201F',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333534',
+        'dark-on-surface': '#E2E3E1',
+        'dark-surface-variant': '#444651',
+        'dark-on-surface-variant': '#C5C5D3',
+        'dark-outline': '#8F909D',
+        'dark-outline-variant': '#444651',
+        'dark-inverse-surface': '#E2E3E1',
+        'dark-inverse-on-surface': '#2F3130',
+        'dark-inverse-primary': '#4059AA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:grid lg:grid-cols-[18rem_1fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[22px]" aria-hidden="true">architecture</span>
+            <span class="font-headline text-headline-sm text-light-primary">CS701 ArchNotes</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant">RGPV Bhopal · VII-Sem CSE</p>
+        </div>
+        <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" aria-label="Course &amp; PYQ Navigation" class="hidden lg:flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant px-gutter-sm">PREVIOUS YEAR PAPERS</span>
+          <a href="../cs701_pyq_solved_november_2023/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Nov 2023 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+          <a href="../cs701_pyq_solved_december_2024/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Dec 2024 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+          <a href="#top" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-primary text-light-primary font-label text-label-lg">
+            <span>Jun 2025 (Solved)</span><span class="tabular-nums text-body-sm">8 Qs</span>
+          </a>
+          <a href="../cs701_pyq_solved_december_2025/code.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">
+            <span>Dec 2025 (Solved)</span><span class="tabular-nums text-body-sm text-light-on-surface-variant">8 Qs</span>
+          </a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-md text-light-on-surface-variant px-gutter-sm">SYLLABUS UNITS</span>
+          <a href="../cs701_unit_1_software_architecture_foundations/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 1 · Foundations &amp; ABC</a>
+          <a href="../cs701_unit_2_models_architectural_styles/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 2 · Models &amp; Styles</a>
+          <a href="../cs701_unit_3_implementation_technologies_middleware/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 3 · Tech &amp; Middleware</a>
+          <a href="../cs701_unit_4_architecture_analysis_design/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 4 · Analysis &amp; ATAM</a>
+          <a href="../cs701_unit_5_architecture_documentation/code.html" class="px-gutter-sm py-gutter-xs rounded text-body-sm text-light-on-surface hover:bg-light-surface-container">Unit 5 · Documentation</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main id="top" class="min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">JUN 2025</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-md">CS-701 (GS) · 70 Marks</span>
+          </div>
+          <span class="font-label text-label-md text-light-on-surface-variant">All 8 Questions Solved</span>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+        <section class="flex flex-col gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant">
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+            RGPV CS-701 (GS) — June 2025 Solved Paper
+          </h1>
+          <p class="text-body-lg text-light-on-surface-variant text-pretty">
+            Complete point-by-point solutions for all 8 questions from the June 2025 examination paper.
+          </p>
+        </section>
+
+        <!-- Q1 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 1</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">1(a) Describe the Architecture Business Cycle (ABC) with a suitable diagram.</h3>
+            <p class="text-body-md text-light-on-surface">ABC models the bidirectional feedback loop: Stakeholders, Developing Organization, Architect&#39;s Experience, and Technical Environment drive the Architecture → System, which then reshapes organizational skills, business goals, and future architectures (draw the Unit 1 ABC loop).</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">1(b) Compare different software development models and discuss their challenges.</h3>
+            <p class="text-body-md text-light-on-surface">Compare <strong>Waterfall</strong> (rigid, late defect detection), <strong>Prototyping</strong> (scope creep, poor code quality), <strong>Spiral</strong> (complex risk analysis), and <strong>Agile</strong> (architecture drift without continuous refactoring).</p>
+          </div>
+        </article>
+
+        <!-- Q2 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 2</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">2(a) Propose an improved version of a reference model by integrating new architectural patterns.</h3>
+            <p class="text-body-md text-light-on-surface">Take a classic <strong>E-Commerce Reference Model</strong> (Catalog, Cart, Checkout, Fulfillment) and integrate <strong>API Gateway + Microservices + Event-Driven (Kafka)</strong> patterns. Mapping the functional reference model onto these modern patterns yields a scalable Reference Architecture with independent deployment and fault isolation.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">2(b) List and define any two software architecture styles with their characteristics.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>1. Layered Style:</strong> Hierarchical isolation; layer N calls only N-1; high maintainability. <strong>2. Pipes &amp; Filters:</strong> Unidirectional data stream through stateless filters; high reuse and parallelism.</p>
+          </div>
+        </article>
+
+        <!-- Q3 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 3</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">3(a) Illustrate how Microservices architecture enhances software scalability.</h3>
+            <p class="text-body-md text-light-on-surface">Unlike a monolith (where the entire app must be replicated), Microservices allow <strong>horizontal, per-service scaling</strong> (e.g., scaling only <em>SearchService</em> and <em>CheckoutService</em> during a flash sale), independent DB partitioning, and stateless container auto-scaling.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">3(b) Critically evaluate the suitability of Agent-Based architecture for distributed systems.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Strengths:</strong> Decentralized autonomy, fault resilience, and adaptive negotiation in dynamic environments (smart grids, IoT). <strong>Limitations:</strong> Emergent behavior is hard to predict/test, message-passing overhead, and security/trust verification across autonomous agents.</p>
+          </div>
+        </article>
+
+        <!-- Q4 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 4</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">4(a) What is an Architecture Description Language (ADL)? Explain with examples.</h3>
+            <p class="text-body-md text-light-on-surface">A formal specification language defining <strong>Components</strong>, <strong>Connectors</strong>, and <strong>Configurations</strong>. Examples: <strong>Acme</strong> (architecture interchange), <strong>Wright</strong> (CSP-based connector protocol checking), <strong>Rapide</strong> (executable event simulation).</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">4(b) Demonstrate how Hibernate can be used for database interaction in a software system.</h3>
+            <p class="text-body-md text-light-on-surface">Hibernate acts as an ORM layer: (1) Configure <code>hibernate.cfg.xml</code>, (2) Annotate Java POJOs with <code>@Entity</code> &amp; <code>@Table</code>, (3) Build a <code>SessionFactory</code>, (4) Open a <code>Session</code>, begin a <code>Transaction</code>, call <code>session.save()</code> or run HQL queries, and commit.</p>
+          </div>
+        </article>
+
+        <!-- Q5 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 5</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">5(a) Develop a simple architecture for an enterprise application using J2EE components.</h3>
+            <p class="text-body-md text-light-on-surface"><strong>4-Tier J2EE Banking/ERP App:</strong> Client Tier (Browser) → Web Tier (JSP views + Servlet/Struts controllers) → Business Tier (Stateless Session EJBs + JMS for async alerts) → EIS Tier (Hibernate/JDBC + Oracle/PostgreSQL DB, located via JNDI).</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">5(b) Explain ATAM with an example.</h3>
+            <p class="text-body-md text-light-on-surface">ATAM evaluates quality tradeoffs across 4 phases using a Utility Tree. <em>Example:</em> In an online banking app, using 256-bit AES + multi-factor auth improves <strong>Security</strong> but increases <strong>Latency</strong> — making encryption a <em>Tradeoff Point</em>.</p>
+          </div>
+        </article>
+
+        <!-- Q6 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 6</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">6(a) Illustrate the Attribute-Driven Design (ADD) method with a case study.</h3>
+            <p class="text-body-md text-light-on-surface"><em>Case Study (Garage Door Opener / Smart Home):</em> (1) Select root system, (2) Identify drivers (obstacle detection &lt; 0.1s, remote control), (3) Choose real-time event tactics &amp; layered separation, (4) Instantiate Sensor, Controller, and Actuator modules, (5) Define interfaces &amp; repeat.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">6(b) Evaluate the advantages and challenges of Domain-Specific Software Architectures (DSSA).</h3>
+            <p class="text-body-md text-light-on-surface"><strong>Advantages:</strong> Faster product-line delivery, proven quality, lower cost. <strong>Challenges:</strong> High upfront domain-engineering cost, difficulty anticipating future domain evolution, and organizational resistance to reuse.</p>
+          </div>
+        </article>
+
+        <!-- Q7 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 7</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">7(a) Demonstrate how context diagrams help in refining architecture documentation.</h3>
+            <p class="text-body-md text-light-on-surface">A Context Diagram defines the exact system boundary, external actors, and data flows entering/leaving the system. It prevents scope ambiguity before teams refine internal subsystems.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">7(b) Analyze the role of variability in architecture documentation with an example.</h3>
+            <p class="text-body-md text-light-on-surface">Variability documentation records <strong>variation points</strong> and <strong>variants</strong> (e.g., a Payment Gateway interface supporting Razorpay, Stripe, or PayPal variants) so developers know how to configure products without breaking core architecture.</p>
+          </div>
+        </article>
+
+        <!-- Q8 -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Question 8</h2>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">8(a) Explain the software documentation package using a seven-part template.</h3>
+            <p class="text-body-md text-light-on-surface">(1) Primary Presentation, (2) Element Catalog, (3) Context Diagram, (4) Variability Guide, (5) Architecture Background, (6) Glossary of Terms, (7) Other Information.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-headline text-headline-sm text-light-on-surface">8(b) Short Notes (All 3 Solved)</h3>
+            <ul class="list-disc pl-gutter-lg flex flex-col gap-gutter-xs text-body-md text-light-on-surface">
+              <li><strong>(i) ADD:</strong> Recursive top-down design driven by quality attribute scenarios and tactics.</li>
+              <li><strong>(ii) Struts &amp; Hibernate:</strong> Struts handles Web MVC2 routing (<code>ActionServlet</code>); Hibernate handles ORM persistence (<code>SessionFactory</code>).</li>
+              <li><strong>(iii) Microservices:</strong> Small, independently deployable services with isolated databases communicating over REST/gRPC.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const t = document.getElementById('mobile-nav-toggle');
+      const n = document.getElementById('sidebar-nav');
+      if (t && n) t.addEventListener('click', function () { n.classList.toggle('hidden'); n.classList.toggle('flex'); });
+    })();
+  </script>
+
+
+</body></html>
