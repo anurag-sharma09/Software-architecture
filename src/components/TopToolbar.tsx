@@ -1,26 +1,60 @@
-import type { ReadingMode } from '../data/syllabusData';
+import {
+  SUBJECT_LIST,
+  type ReadingMode,
+  type SubjectConfig,
+  type SubjectId,
+} from '../data/syllabusData';
 
 interface TopToolbarProps {
+  activeSubject: SubjectConfig;
   readingMode: ReadingMode;
+  onSelectSubject: (subjectId: SubjectId) => void;
   onChangeMode: (mode: ReadingMode) => void;
 }
 
-export function TopToolbar({ readingMode, onChangeMode }: TopToolbarProps) {
+export function TopToolbar({
+  activeSubject,
+  readingMode,
+  onSelectSubject,
+  onChangeMode,
+}: TopToolbarProps) {
   return (
     <header className="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md">
       <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
-        <div className="flex items-center gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <div
+            className="inline-flex items-center gap-1 p-1 rounded bg-light-surface-container border border-light-outline-variant"
+            role="tablist"
+            aria-label="Select subject"
+          >
+            {SUBJECT_LIST.map((subject) => {
+              const isActive = subject.id === activeSubject.id;
+              return (
+                <button
+                  key={subject.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => onSelectSubject(subject.id)}
+                  className={
+                    isActive
+                      ? 'px-gutter-sm py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer'
+                      : 'px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer'
+                  }
+                >
+                  {subject.code}
+                </button>
+              );
+            })}
+          </div>
+
           <span
             role="status"
-            className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant whitespace-nowrap shrink-0"
           >
-            <span className="font-label text-label-md">UNIT 1</span>
-          </span>
-          <span
-            role="status"
-            className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant whitespace-nowrap shrink-0"
-          >
-            <span className="font-label text-label-md">Pen-Paper Exam Guide</span>
+            <span className="font-label text-label-md">
+              {activeSubject.shortName} · Unit 1
+            </span>
           </span>
         </div>
 

@@ -1,5 +1,9 @@
-import { useState } from 'react';
 import type { ReadingMode } from '../data/syllabusData';
+import {
+  ExamBlueprintAccordion,
+  IntuitionCallout,
+  TopicHeader,
+} from './StudyPrimitives';
 import {
   AbcFlowchartDiagram,
   ComponentConnectorDiagram,
@@ -8,56 +12,6 @@ import {
   SpiralModelDiagram,
 } from './TopicDiagrams';
 
-interface TopicHeaderProps {
-  topicId: string;
-  kicker: string;
-  title: string;
-  isRevised: boolean;
-  onToggleRevise: (topicId: string) => void;
-}
-
-function TopicHeader({ topicId, kicker, title, isRevised, onToggleRevise }: TopicHeaderProps) {
-  return (
-    <div className="flex flex-wrap items-start justify-between gap-gutter-md">
-      <div className="flex flex-col gap-gutter-xs">
-        <span className="font-label text-label-md text-light-secondary">{kicker}</span>
-        <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
-          {title}
-        </h2>
-      </div>
-      <button
-        type="button"
-        onClick={() => onToggleRevise(topicId)}
-        aria-pressed={isRevised}
-        className={`inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border font-label text-label-lg transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer ${
-          isRevised
-            ? 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant hover:border-light-primary'
-            : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:border-light-primary'
-        }`}
-      >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          {isRevised ? 'check_circle' : 'radio_button_unchecked'}
-        </span>
-        <span>{isRevised ? 'Revised' : 'Mark Revised'}</span>
-      </button>
-    </div>
-  );
-}
-
-function IntuitionCallout({ text }: { text: string }) {
-  return (
-    <div className="bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-md">
-      <span className="material-symbols-outlined text-[22px] shrink-0 mt-0.5" aria-hidden="true">
-        lightbulb
-      </span>
-      <div className="flex flex-col gap-gutter-xs">
-        <span className="font-label text-label-lg">How to understand it</span>
-        <p className="text-body-md text-pretty">{text}</p>
-      </div>
-    </div>
-  );
-}
-
 interface TopicSectionsProps {
   readingMode: ReadingMode;
   revisedTopics: Set<string>;
@@ -65,7 +19,6 @@ interface TopicSectionsProps {
 }
 
 export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: TopicSectionsProps) {
-  const [blueprintOpen, setBlueprintOpen] = useState(false);
   const isFull = readingMode === 'full';
 
   return (
@@ -430,47 +383,28 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
         </div>
 
         {/* Pen-Paper Exam Blueprint Accordion */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setBlueprintOpen((prev) => !prev)}
-            aria-expanded={blueprintOpen}
-            className="w-full flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer"
-          >
-            <span className="font-headline text-headline-sm text-light-primary">
-              7-Mark RGPV Exam Answer Blueprint: Unit 1 Strategy
-            </span>
-            <span
-              className={`material-symbols-outlined text-light-on-surface-variant transition-transform duration-state-change ${
-                blueprintOpen ? 'rotate-180' : ''
-              }`}
-              aria-hidden="true"
-            >
-              expand_more
-            </span>
-          </button>
-          {blueprintOpen && (
-            <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
-              <p className="text-body-md text-light-on-surface">
-                For any 7-mark theoretical question in CS701 Unit 1, follow this exact 4-step structure on paper:
-              </p>
-              <ol className="list-decimal pl-gutter-lg flex flex-col gap-gutter-xs text-body-md text-light-on-surface">
-                <li>
-                  <strong>Standard Definition (2–3 lines):</strong> Quote Bass/Clements or ISO 9126 cleanly.
-                </li>
-                <li>
-                  <strong>Neat Block Diagram / Flowchart:</strong> Examiners award 2–3 marks directly for the ABC loop, Spiral 4-quadrant, or ISO 9126 tree.
-                </li>
-                <li>
-                  <strong>Point-by-Point Explanation:</strong> Use numbered headings with bold keywords rather than long paragraphs.
-                </li>
-                <li>
-                  <strong>Concrete Real-World Example:</strong> End with a 2-line example (e.g., E-commerce OrderService, Banking System, or OSI Model).
-                </li>
-              </ol>
-            </div>
-          )}
-        </div>
+        <ExamBlueprintAccordion
+          title="7-Mark RGPV Exam Answer Blueprint: Unit 1 Strategy"
+          intro="For any 7-mark theoretical question in CS701 Unit 1, follow this exact 4-step structure on paper:"
+          steps={[
+            {
+              heading: 'Standard Definition (2–3 lines)',
+              detail: 'Quote Bass/Clements or ISO 9126 cleanly.',
+            },
+            {
+              heading: 'Neat Block Diagram / Flowchart',
+              detail: 'Examiners award 2–3 marks directly for the ABC loop, Spiral 4-quadrant, or ISO 9126 tree.',
+            },
+            {
+              heading: 'Point-by-Point Explanation',
+              detail: 'Use numbered headings with bold keywords rather than long paragraphs.',
+            },
+            {
+              heading: 'Concrete Real-World Example',
+              detail: 'End with a 2-line example (e.g., E-commerce OrderService, Banking System, or OSI Model).',
+            },
+          ]}
+        />
       </section>
     </div>
   );
