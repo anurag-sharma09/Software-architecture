@@ -33,11 +33,12 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
-      - name: Build for GitHub Pages
-        run: npx vite build --base="/${{ github.event.repository.name }}/"
-
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - name: Build for GitHub Pages
+        run: npx vite build --base="${{ steps.pages.outputs.base_path }}/"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
