@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BigDataSections } from './components/BigDataSections';
 import { CryptoSections } from './components/CryptoSections';
-import { Sidebar } from './components/Sidebar';
+import { renderStudyDiagram } from './components/DiagramRegistry';
+import { RichUnitRenderer } from './components/RichUnitRenderer';
+import { getProgressKey, Sidebar } from './components/Sidebar';
 import { TopicSections } from './components/TopicSections';
 import { TopToolbar } from './components/TopToolbar';
-import { UnitPreviewBanner } from './components/UnitPreviewBanner';
+import { BIG_DATA_UNITS } from './data/bigDataUnits';
+import { CRYPTO_UNITS } from './data/cryptoUnits';
+import { CS701_UNITS } from './data/cs701Units';
 import {
   SUBJECTS,
   type ReadingMode,
   type SubjectId,
-  type SyllabusUnitPreview,
+  type UnitCode,
 } from './data/syllabusData';
 
 const LEGACY_CS701_KEY = 'cs701_unit1_revised_topics';
-const REVISED_STORAGE_KEY = 'rgpv_cs70x_revised_v1';
+const LEGACY_V1_KEY = 'rgpv_cs70x_revised_v1';
+const REVISED_V2_KEY = 'rgpv_cs70x_revised_v2';
 const SUBJECT_STORAGE_KEY = 'rgpv_cs70x_active_subject_v1';
+const UNIT_STORAGE_KEY = 'rgpv_cs70x_active_unit_v1';
 
 function parseStringSet(value: unknown): Set<string> {
   if (Array.isArray(value)) {
@@ -23,35 +29,41 @@ function parseStringSet(value: unknown): Set<string> {
   return new Set();
 }
 
-function loadInitialRevisedBySubject(): Record<SubjectId, Set<string>> {
-  const initial: Record<SubjectId, Set<string>> = {
-    cs701: new Set(),
-    cs702d: new Set(),
-    cs703a: new Set(),
-  };
+function loadInitialRevisedByKey(): Record<string, Set<string>> {
+  const result: Record<string, Set<string>> = {};
 
   try {
-    const raw = window.localStorage.getItem(REVISED_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Record<SubjectId, unknown>>;
+    const rawV2 = window.localStorage.getItem(REVISED_V2_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object') {
-        initial.cs701 = parseStringSet(parsed.cs701);
-        initial.cs702d = parseStringSet(parsed.cs702d);
-        initial.cs703a = parseStringSet(parsed.cs703a);
-        return initial;
+        for (const [k, v] of Object.entries(parsed)) {
+          result[k] = parseStringSet(v);
+        }
+        return result;
       }
     }
 
-    // Migrate legacy CS701-only progress if present
+    const rawV1 = window.localStorage.getItem(LEGACY_V1_KEY);
+    if (rawV1) {
+      const parsed = JSON.parse(rawV1) as Partial<Record<SubjectId, unknown>>;
+      if (parsed && typeof parsed === 'object') {
+        result['cs701:U1'] = parseStringSet(parsed.cs701);
+        result['cs702d:U1'] = parseStringSet(parsed.cs702d);
+        result['cs703a:U1'] = parseStringSet(parsed.cs703a);
+        return result;
+      }
+    }
+
     const legacyRaw = window.localStorage.getItem(LEGACY_CS701_KEY);
     if (legacyRaw) {
-      initial.cs701 = parseStringSet(JSON.parse(legacyRaw));
+      result['cs701:U1'] = parseStringSet(JSON.parse(legacyRaw));
     }
   } catch {
     // Ignore storage read errors
   }
 
-  return initial;
+  return result;
 }
 
 function loadInitialSubject(): SubjectId {
@@ -66,41 +78,88 @@ function loadInitialSubject(): SubjectId {
   return 'cs701';
 }
 
+function loadInitialUnit(): UnitCode {
+  try {
+    const saved = window.localStorage.getItem(UNIT_STORAGE_KEY);
+    if (saved === 'U1' || saved === 'U2' || saved === 'U3' || saved === 'U4' || saved === 'U5') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return 'U1';
+}
+
+function Unit1NextFooter({
+  nextUnit,
+  onSelectUnit,
+}: {
+  nextUnit: { code: UnitCode; shortTitle: string };
+  onSelectUnit: (code: UnitCode) => void;
+}) {
+  return (
+    <div className="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin pb-gutter-xl">
+      <nav
+        aria-label="Unit navigation"
+        className="pt-gutter-lg border-t border-light-outline-variant flex items-center justify-end"
+      >
+        <button
+          type="button"
+          onClick={() => onSelectUnit(nextUnit.code)}
+          className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer"
+        >
+          <span className="font-label text-label-lg">
+            Next: {nextUnit.code} · {nextUnit.shortTitle}
+          </span>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            arrow_forward
+          </span>
+        </button>
+      </nav>
+    </div>
+  );
+}
+
 export default function App() {
   const [activeSubjectId, setActiveSubjectId] = useState<SubjectId>(() => loadInitialSubject());
+  const [activeUnitCode, setActiveUnitCode] = useState<UnitCode>(() => loadInitialUnit());
   const [readingMode, setReadingMode] = useState<ReadingMode>('full');
-  const [revisedBySubject, setRevisedBySubject] = useState<Record<SubjectId, Set<string>>>(() =>
-    loadInitialRevisedBySubject(),
-  );
-  const [previewUnit, setPreviewUnit] = useState<SyllabusUnitPreview | null>(null);
-  const [activeTopicId, setActiveTopicId] = useState<string>(
-    SUBJECTS[loadInitialSubject()].unit1Topics[0].id,
+  const [revisedByKey, setRevisedByKey] = useState<Record<string, Set<string>>>(() =>
+    loadInitialRevisedByKey(),
   );
 
   const activeSubject = SUBJECTS[activeSubjectId];
-  const revisedTopics = revisedBySubject[activeSubjectId];
+  const activeUnitSummary =
+    activeSubject.units.find((u) => u.code === activeUnitCode) ?? activeSubject.units[0];
+
+  const [activeTopicId, setActiveTopicId] = useState<string>(activeUnitSummary.topics[0].id);
+
+  const progressKey = getProgressKey(activeSubjectId, activeUnitCode);
+  const currentRevisedSet = revisedByKey[progressKey] ?? new Set<string>();
 
   useEffect(() => {
-    document.title = `${activeSubject.code} ${activeSubject.shortName} — RGPV Study Guide`;
+    document.title = `${activeSubject.code} ${activeUnitCode} · ${activeSubject.shortName} — RGPV Study Guide`;
     try {
       window.localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubjectId);
+      window.localStorage.setItem(UNIT_STORAGE_KEY, activeUnitCode);
     } catch {
       // Ignore storage write errors
     }
-  }, [activeSubject, activeSubjectId]);
+  }, [activeSubject, activeSubjectId, activeUnitCode]);
 
   useEffect(() => {
     try {
-      const serialized = {
-        cs701: Array.from(revisedBySubject.cs701),
-        cs702d: Array.from(revisedBySubject.cs702d),
-        cs703a: Array.from(revisedBySubject.cs703a),
-      };
-      window.localStorage.setItem(REVISED_STORAGE_KEY, JSON.stringify(serialized));
+      const serialized: Record<string, string[]> = {};
+      for (const [k, setVal] of Object.entries(revisedByKey)) {
+        if (setVal.size > 0) {
+          serialized[k] = Array.from(setVal);
+        }
+      }
+      window.localStorage.setItem(REVISED_V2_KEY, JSON.stringify(serialized));
     } catch {
       // Ignore storage write errors
     }
-  }, [revisedBySubject]);
+  }, [revisedByKey]);
 
   useEffect(() => {
     const sections = document.querySelectorAll<HTMLElement>('[data-topic-section]');
@@ -128,19 +187,31 @@ export default function App() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [activeSubjectId]);
+  }, [activeSubjectId, activeUnitCode]);
 
   const handleSelectSubject = useCallback((subjectId: SubjectId) => {
     setActiveSubjectId(subjectId);
-    setPreviewUnit(null);
-    setActiveTopicId(SUBJECTS[subjectId].unit1Topics[0].id);
+    setActiveUnitCode('U1');
+    setActiveTopicId(SUBJECTS[subjectId].units[0].topics[0].id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSelectUnit = useCallback(
+    (unitCode: UnitCode) => {
+      setActiveUnitCode(unitCode);
+      const unitObj =
+        SUBJECTS[activeSubjectId].units.find((u) => u.code === unitCode) ??
+        SUBJECTS[activeSubjectId].units[0];
+      setActiveTopicId(unitObj.topics[0].id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSubjectId],
+  );
+
   const handleToggleRevise = useCallback(
     (topicId: string) => {
-      setRevisedBySubject((prev) => {
-        const nextSet = new Set(prev[activeSubjectId]);
+      setRevisedByKey((prev) => {
+        const nextSet = new Set(prev[progressKey] ?? []);
         if (nextSet.has(topicId)) {
           nextSet.delete(topicId);
         } else {
@@ -148,64 +219,124 @@ export default function App() {
         }
         return {
           ...prev,
-          [activeSubjectId]: nextSet,
+          [progressKey]: nextSet,
         };
       });
     },
-    [activeSubjectId],
+    [progressKey],
   );
 
   const handleResetProgress = useCallback(() => {
-    setRevisedBySubject((prev) => ({
+    setRevisedByKey((prev) => ({
       ...prev,
-      [activeSubjectId]: new Set(),
+      [progressKey]: new Set<string>(),
     }));
-  }, [activeSubjectId]);
+  }, [progressKey]);
 
-  const handleSelectUnitPreview = useCallback((unit: SyllabusUnitPreview) => {
-    setPreviewUnit(unit);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const unitIndex = activeSubject.units.findIndex((u) => u.code === activeUnitCode);
+  const prevUnitSummary = unitIndex > 0 ? activeSubject.units[unitIndex - 1] : undefined;
+  const nextUnitSummary =
+    unitIndex >= 0 && unitIndex < activeSubject.units.length - 1
+      ? activeSubject.units[unitIndex + 1]
+      : undefined;
+
+  const richUnitContent =
+    activeUnitCode === 'U1'
+      ? null
+      : activeSubjectId === 'cs701'
+        ? CS701_UNITS[activeUnitCode]
+        : activeSubjectId === 'cs702d'
+          ? BIG_DATA_UNITS[activeUnitCode]
+          : CRYPTO_UNITS[activeUnitCode];
 
   return (
     <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[18rem_1fr] bg-light-surface text-light-on-surface">
       <Sidebar
         activeSubject={activeSubject}
-        revisedBySubject={revisedBySubject}
+        activeUnitCode={activeUnitCode}
+        revisedByKey={revisedByKey}
         activeTopicId={activeTopicId}
-        selectedPreviewCode={previewUnit?.code ?? null}
         onSelectSubject={handleSelectSubject}
-        onSelectUnitPreview={handleSelectUnitPreview}
+        onSelectUnit={handleSelectUnit}
         onResetProgress={handleResetProgress}
       />
 
       <main id="unit-1-top" className="min-w-0 flex flex-col">
         <TopToolbar
           activeSubject={activeSubject}
+          activeUnitCode={activeUnitCode}
           readingMode={readingMode}
           onSelectSubject={handleSelectSubject}
+          onSelectUnit={handleSelectUnit}
           onChangeMode={setReadingMode}
         />
-        <UnitPreviewBanner unit={previewUnit} onDismiss={() => setPreviewUnit(null)} />
-        {activeSubjectId === 'cs701' && (
-          <TopicSections
-            readingMode={readingMode}
-            revisedTopics={revisedTopics}
-            onToggleRevise={handleToggleRevise}
-          />
+
+        {activeUnitCode === 'U1' && activeSubjectId === 'cs701' && (
+          <>
+            <TopicSections
+              readingMode={readingMode}
+              revisedTopics={currentRevisedSet}
+              onToggleRevise={handleToggleRevise}
+            />
+            {nextUnitSummary && (
+              <Unit1NextFooter
+                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
+                onSelectUnit={handleSelectUnit}
+              />
+            )}
+          </>
         )}
-        {activeSubjectId === 'cs702d' && (
-          <BigDataSections
-            readingMode={readingMode}
-            revisedTopics={revisedTopics}
-            onToggleRevise={handleToggleRevise}
-          />
+
+        {activeUnitCode === 'U1' && activeSubjectId === 'cs702d' && (
+          <>
+            <BigDataSections
+              readingMode={readingMode}
+              revisedTopics={currentRevisedSet}
+              onToggleRevise={handleToggleRevise}
+            />
+            {nextUnitSummary && (
+              <Unit1NextFooter
+                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
+                onSelectUnit={handleSelectUnit}
+              />
+            )}
+          </>
         )}
-        {activeSubjectId === 'cs703a' && (
-          <CryptoSections
+
+        {activeUnitCode === 'U1' && activeSubjectId === 'cs703a' && (
+          <>
+            <CryptoSections
+              readingMode={readingMode}
+              revisedTopics={currentRevisedSet}
+              onToggleRevise={handleToggleRevise}
+            />
+            {nextUnitSummary && (
+              <Unit1NextFooter
+                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
+                onSelectUnit={handleSelectUnit}
+              />
+            )}
+          </>
+        )}
+
+        {richUnitContent && (
+          <RichUnitRenderer
+            unit={richUnitContent}
             readingMode={readingMode}
-            revisedTopics={revisedTopics}
+            revisedTopics={currentRevisedSet}
             onToggleRevise={handleToggleRevise}
+            renderDiagram={renderStudyDiagram}
+            prevUnit={
+              prevUnitSummary
+                ? { code: prevUnitSummary.code, shortTitle: prevUnitSummary.shortTitle }
+                : undefined
+            }
+            nextUnit={
+              nextUnitSummary
+                ? { code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }
+                : undefined
+            }
+            onSelectUnit={handleSelectUnit}
           />
         )}
       </main>

@@ -3,35 +3,42 @@ import {
   SUBJECT_LIST,
   type SubjectConfig,
   type SubjectId,
-  type SyllabusUnitPreview,
+  type UnitCode,
 } from '../data/syllabusData';
 
 interface SidebarProps {
   activeSubject: SubjectConfig;
-  revisedBySubject: Record<SubjectId, Set<string>>;
+  activeUnitCode: UnitCode;
+  revisedByKey: Record<string, Set<string>>;
   activeTopicId: string;
-  selectedPreviewCode: string | null;
   onSelectSubject: (subjectId: SubjectId) => void;
-  onSelectUnitPreview: (unit: SyllabusUnitPreview) => void;
+  onSelectUnit: (unitCode: UnitCode) => void;
   onResetProgress: () => void;
+}
+
+export function getProgressKey(subjectId: SubjectId, unitCode: UnitCode): string {
+  return `${subjectId}:${unitCode}`;
 }
 
 export function Sidebar({
   activeSubject,
-  revisedBySubject,
+  activeUnitCode,
+  revisedByKey,
   activeTopicId,
-  selectedPreviewCode,
   onSelectSubject,
-  onSelectUnitPreview,
+  onSelectUnit,
   onResetProgress,
 }: SidebarProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [unit1Expanded, setUnit1Expanded] = useState(true);
+  const [activeUnitExpanded, setActiveUnitExpanded] = useState(true);
 
-  const revisedTopics = revisedBySubject[activeSubject.id];
-  const revisedCount = revisedTopics.size;
-  const totalTopics = activeSubject.unit1Topics.length;
-  const progressPercent = Math.round((revisedCount / totalTopics) * 100);
+  const activeUnit =
+    activeSubject.units.find((u) => u.code === activeUnitCode) ?? activeSubject.units[0];
+  const currentRevisedSet =
+    revisedByKey[getProgressKey(activeSubject.id, activeUnitCode)] ?? new Set<string>();
+  const revisedCount = currentRevisedSet.size;
+  const totalTopics = activeUnit.topics.length;
+  const progressPercent = totalTopics > 0 ? Math.round((revisedCount / totalTopics) * 100) : 0;
 
   return (
     <aside
@@ -78,15 +85,18 @@ export function Sidebar({
         <div className="flex flex-col gap-1.5">
           {SUBJECT_LIST.map((subject) => {
             const isActive = subject.id === activeSubject.id;
-            const subRevised = revisedBySubject[subject.id].size;
-            const subTotal = subject.unit1Topics.length;
+            const subjectTotal = subject.units.reduce((sum, u) => sum + u.topics.length, 0);
+            const subjectRevised = subject.units.reduce(
+              (sum, u) => sum + (revisedByKey[getProgressKey(subject.id, u.code)]?.size ?? 0),
+              0,
+            );
             return (
               <button
                 key={subject.id}
                 type="button"
                 onClick={() => {
                   onSelectSubject(subject.id);
-                  setUnit1Expanded(true);
+                  setActiveUnitExpanded(true);
                   setMobileNavOpen(false);
                 }}
                 aria-current={isActive ? 'page' : undefined}
@@ -129,7 +139,7 @@ export function Sidebar({
                       : 'bg-light-surface-container text-light-on-surface-variant'
                   }`}
                 >
-                  {subRevised}/{subTotal}
+                  {subjectRevised}/{subjectTotal}
                 </span>
               </button>
             );
@@ -141,7 +151,7 @@ export function Sidebar({
       <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between gap-gutter-sm">
           <span className="font-label text-label-md text-light-on-surface-variant">
-            {activeSubject.code} Progress
+            {activeSubject.code} · {activeUnit.code}
           </span>
           <div className="flex items-center gap-gutter-sm">
             <span className="font-label text-label-md text-light-primary tabular-nums">
@@ -164,7 +174,7 @@ export function Sidebar({
           aria-valuenow={progressPercent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${activeSubject.code} Unit 1 revision progress`}
+          aria-label={`${activeSubject.code} ${activeUnit.code} revision progress`}
         >
           <div
             className="h-full bg-light-primary transition-all duration-surface-enter"
@@ -181,84 +191,89 @@ export function Sidebar({
       >
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-light-on-surface-variant px-gutter-sm">
-            SYLLABUS UNITS
+            SYLLABUS UNITS (1–5)
           </span>
 
-          {/* Active Unit 1 */}
-          <div className="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
-            <button
-              type="button"
-              onClick={() => setUnit1Expanded((prev) => !prev)}
-              aria-expanded={unit1Expanded}
-              className="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs w-full text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-gutter-sm min-w-0">
-                <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0">
-                  U1
-                </span>
-                <span className="font-label text-label-lg text-light-primary truncate">
-                  {activeSubject.unit1ShortTitle}
-                </span>
-              </div>
-              <span
-                className={`material-symbols-outlined text-light-primary text-[18px] transition-transform duration-state-change shrink-0 ${
-                  unit1Expanded ? '' : '-rotate-90'
-                }`}
-                aria-hidden="true"
-              >
-                expand_more
-              </span>
-            </button>
+          {activeSubject.units.map((unit) => {
+            const isActiveUnit = unit.code === activeUnitCode;
+            const unitRevised =
+              revisedByKey[getProgressKey(activeSubject.id, unit.code)] ?? new Set<string>();
 
-            {unit1Expanded && (
-              <ul className="flex flex-col gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant ml-gutter-sm">
-                {activeSubject.unit1Topics.map((topic) => {
-                  const isRevised = revisedTopics.has(topic.id);
-                  const isActive = activeTopicId === topic.id;
-                  return (
-                    <li key={topic.id}>
-                      <a
-                        href={`#${topic.anchor}`}
-                        onClick={() => setMobileNavOpen(false)}
-                        className={`flex items-center justify-between gap-gutter-xs py-gutter-xs px-gutter-sm rounded-sm text-body-sm transition-colors ${
-                          isActive
-                            ? 'bg-light-surface-container-low text-light-primary font-semibold'
-                            : 'text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary'
-                        }`}
-                      >
-                        <span className="truncate">{topic.shortLabel}</span>
-                        {isRevised && (
-                          <span
-                            className="material-symbols-outlined text-success text-[15px] shrink-0"
-                            aria-label="Revised"
-                          >
-                            check_circle
-                          </span>
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+            if (isActiveUnit) {
+              return (
+                <div
+                  key={unit.code}
+                  className="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-sm flex flex-col gap-gutter-sm"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveUnitExpanded((prev) => !prev)}
+                    aria-expanded={activeUnitExpanded}
+                    className="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs w-full text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-gutter-sm min-w-0">
+                      <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0">
+                        {unit.code}
+                      </span>
+                      <span className="font-label text-label-lg text-light-primary truncate">
+                        {unit.shortTitle}
+                      </span>
+                    </div>
+                    <span
+                      className={`material-symbols-outlined text-light-primary text-[18px] transition-transform duration-state-change shrink-0 ${
+                        activeUnitExpanded ? '' : '-rotate-90'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </button>
 
-          {/* Other Syllabus Units */}
-          {activeSubject.otherUnits.map((unit) => {
-            const isSelected = selectedPreviewCode === unit.code;
+                  {activeUnitExpanded && (
+                    <ul className="flex flex-col gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant ml-gutter-sm">
+                      {unit.topics.map((topic) => {
+                        const isRevised = unitRevised.has(topic.id);
+                        const isActiveTopic = activeTopicId === topic.id;
+                        return (
+                          <li key={topic.id}>
+                            <a
+                              href={`#${topic.anchor}`}
+                              onClick={() => setMobileNavOpen(false)}
+                              className={`flex items-center justify-between gap-gutter-xs py-gutter-xs px-gutter-sm rounded-sm text-body-sm transition-colors ${
+                                isActiveTopic
+                                  ? 'bg-light-surface-container-low text-light-primary font-semibold'
+                                  : 'text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary'
+                              }`}
+                            >
+                              <span className="truncate">{topic.shortLabel}</span>
+                              {isRevised && (
+                                <span
+                                  className="material-symbols-outlined text-success text-[15px] shrink-0"
+                                  aria-label="Revised"
+                                >
+                                  check_circle
+                                </span>
+                              )}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <button
                 key={unit.code}
                 type="button"
                 onClick={() => {
-                  onSelectUnitPreview(unit);
+                  onSelectUnit(unit.code);
+                  setActiveUnitExpanded(true);
                   setMobileNavOpen(false);
                 }}
-                className={`flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border text-left transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-light-surface-container-lowest border-light-secondary text-light-on-surface'
-                    : 'border-transparent hover:bg-light-surface-container hover:border-light-outline-variant'
-                }`}
+                className="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant text-left transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-gutter-sm min-w-0">
                   <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md shrink-0">
@@ -269,7 +284,7 @@ export function Sidebar({
                   </span>
                 </div>
                 <span className="text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
-                  {unit.topicCount}
+                  {unitRevised.size}/{unit.topicCount}
                 </span>
               </button>
             );

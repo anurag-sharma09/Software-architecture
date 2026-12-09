@@ -2,6 +2,8 @@ export type ReadingMode = 'full' | 'quick';
 
 export type SubjectId = 'cs701' | 'cs702d' | 'cs703a';
 
+export type UnitCode = 'U1' | 'U2' | 'U3' | 'U4' | 'U5';
+
 export interface TopicNavItem {
   id: string;
   anchor: string;
@@ -9,12 +11,57 @@ export interface TopicNavItem {
   title: string;
 }
 
+export interface TopicBullet {
+  lead: string;
+  text: string;
+  fullOnly?: boolean;
+}
+
+export interface TopicCard {
+  title: string;
+  subtitle?: string;
+  tone?: 'primary' | 'secondary';
+  summary?: string;
+  bullets?: TopicBullet[];
+}
+
+export interface UnitTopic extends TopicNavItem {
+  kicker: string;
+  intuition?: string;
+  diagramId?: string;
+  columns?: 2 | 3;
+  cards?: TopicCard[];
+  extraSection?: {
+    title: string;
+    bullets: TopicBullet[];
+  };
+  codeBlock?: {
+    title: string;
+    code: string;
+    caption?: string;
+  };
+}
+
+export interface UnitContent {
+  code: UnitCode;
+  shortTitle: string;
+  fullTitle: string;
+  heroTitle: string;
+  heroDesc: string;
+  topics: UnitTopic[];
+  blueprint: {
+    title: string;
+    intro: string;
+    steps: Array<{ heading: string; detail: string }>;
+  };
+}
+
 export interface SyllabusUnitPreview {
-  code: string;
+  code: UnitCode;
   shortTitle: string;
   topicCount: number;
   fullTitle: string;
-  topics: string[];
+  topics: TopicNavItem[];
 }
 
 export interface SubjectConfig {
@@ -24,13 +71,8 @@ export interface SubjectConfig {
   fullName: string;
   brandTitle: string;
   icon: string;
-  unit1ShortTitle: string;
-  unit1HeroTitle: string;
-  unit1HeroDesc: string;
   textbook: string;
-  examBlueprintTitle: string;
-  unit1Topics: TopicNavItem[];
-  otherUnits: SyllabusUnitPreview[];
+  units: SyllabusUnitPreview[];
 }
 
 export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
@@ -41,102 +83,62 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
     fullName: 'CS701 · Software Architecture',
     brandTitle: 'CS701 ArchNotes',
     icon: 'architecture',
-    unit1ShortTitle: 'Foundations & ABC',
-    unit1HeroTitle: 'Unit 1: Software Architecture Foundations & Quality',
-    unit1HeroDesc:
-      'Point-by-point theoretical notes tailored for RGPV CS701 pen-and-paper exams. Each topic pairs plain intuition with exam-ready bullet points, redrawable flowcharts, and real-world examples.',
     textbook: 'Bass, Clements & Kazman — Software Architecture in Practice (2nd Ed.)',
-    examBlueprintTitle: '7-Mark RGPV Exam Answer Blueprint: CS701 Unit 1 Strategy',
-    unit1Topics: [
+    units: [
       {
-        id: '1.1',
-        anchor: 'topic-1-1',
-        shortLabel: '1.1 Dev Models & Issues',
-        title: 'Software Development Methodology & Models (with Issues)',
+        code: 'U1',
+        shortTitle: 'Foundations & ABC',
+        topicCount: 7,
+        fullTitle: 'Unit 1: Software Architecture Foundations & Quality',
+        topics: [
+          { id: '1.1', anchor: 'topic-1-1', shortLabel: '1.1 Dev Models & Issues', title: 'Software Development Methodology & Models (with Issues)' },
+          { id: '1.2', anchor: 'topic-1-2', shortLabel: '1.2 Software Quality Model', title: "Software Quality Model (ISO 9126 & McCall's)" },
+          { id: '1.3', anchor: 'topic-1-3', shortLabel: '1.3 Intro & Evolution', title: 'Introduction & Evolution of Software Architecture' },
+          { id: '1.4', anchor: 'topic-1-4', shortLabel: '1.4 Components & Connectors', title: 'Software Components & Connectors' },
+          { id: '1.5', anchor: 'topic-1-5', shortLabel: '1.5 Architecture Frameworks', title: 'Common Software Architecture Frameworks' },
+          { id: '1.6', anchor: 'topic-1-6', shortLabel: '1.6 Business Cycle (ABC)', title: 'Architecture Business Cycle (ABC)' },
+          { id: '1.7', anchor: 'topic-1-7', shortLabel: '1.7 Patterns & Ref Models', title: 'Architectural Patterns, Reference Models & Reference Architectures' },
+        ],
       },
-      {
-        id: '1.2',
-        anchor: 'topic-1-2',
-        shortLabel: '1.2 Software Quality Model',
-        title: "Software Quality Model (ISO 9126 & McCall's)",
-      },
-      {
-        id: '1.3',
-        anchor: 'topic-1-3',
-        shortLabel: '1.3 Intro & Evolution',
-        title: 'Introduction & Evolution of Software Architecture',
-      },
-      {
-        id: '1.4',
-        anchor: 'topic-1-4',
-        shortLabel: '1.4 Components & Connectors',
-        title: 'Software Components & Connectors',
-      },
-      {
-        id: '1.5',
-        anchor: 'topic-1-5',
-        shortLabel: '1.5 Architecture Frameworks',
-        title: 'Common Software Architecture Frameworks',
-      },
-      {
-        id: '1.6',
-        anchor: 'topic-1-6',
-        shortLabel: '1.6 Business Cycle (ABC)',
-        title: 'Architecture Business Cycle (ABC)',
-      },
-      {
-        id: '1.7',
-        anchor: 'topic-1-7',
-        shortLabel: '1.7 Patterns & Ref Models',
-        title: 'Architectural Patterns, Reference Models & Reference Architectures',
-      },
-    ],
-    otherUnits: [
       {
         code: 'U2',
         shortTitle: 'Models & Styles',
-        topicCount: 9,
+        topicCount: 6,
         fullTitle: 'Unit 2: Models & Architectural Styles',
         topics: [
-          'Dataflow Systems',
-          'Pipes & Filters',
-          'Call-and-Return / Layered Systems',
-          'Event-Driven & Implicit Invocation',
-          'Microservices Architecture',
-          'Reactive Systems',
-          'RESTful Architectural Style',
-          'Repository & Blackboard Models',
-          'Heterogeneous Architectures',
+          { id: '2.1', anchor: 'topic-2-1', shortLabel: '2.1 Dataflow & Pipes', title: 'Dataflow Systems & Pipes-and-Filters' },
+          { id: '2.2', anchor: 'topic-2-2', shortLabel: '2.2 Call-Return & Layered', title: 'Call-and-Return & Layered Architectural Styles' },
+          { id: '2.3', anchor: 'topic-2-3', shortLabel: '2.3 Event-Driven Systems', title: 'Event-Driven & Implicit Invocation Architecture' },
+          { id: '2.4', anchor: 'topic-2-4', shortLabel: '2.4 Microservices & Reactive', title: 'Microservices & Reactive Systems' },
+          { id: '2.5', anchor: 'topic-2-5', shortLabel: '2.5 RESTful Architecture', title: 'RESTful Architectural Style & Constraints' },
+          { id: '2.6', anchor: 'topic-2-6', shortLabel: '2.6 Repository & Blackboard', title: 'Repository, Blackboard & Heterogeneous Styles' },
         ],
       },
       {
         code: 'U3',
         shortTitle: 'Tech & Middleware',
-        topicCount: 8,
+        topicCount: 6,
         fullTitle: 'Unit 3: Implementation Technologies & Middleware',
         topics: [
-          'Architecture Description Languages (ADLs)',
-          'Struts & Hibernate Frameworks',
-          'Node.js & Angular Stacks',
-          'J2EE / Jakarta EE Architecture',
-          'JDBC & JNDI Services',
-          'JMS Messaging',
-          'RMI & CORBA Distributed Objects',
-          'UML Architectural Modeling',
+          { id: '3.1', anchor: 'topic-3-1', shortLabel: '3.1 ADLs & UML Modeling', title: 'Architecture Description Languages (ADLs) & UML' },
+          { id: '3.2', anchor: 'topic-3-2', shortLabel: '3.2 Struts & Hibernate', title: 'Struts MVC & Hibernate ORM Frameworks' },
+          { id: '3.3', anchor: 'topic-3-3', shortLabel: '3.3 Node.js & Angular', title: 'Modern Web Stacks: Node.js & Angular' },
+          { id: '3.4', anchor: 'topic-3-4', shortLabel: '3.4 J2EE / Jakarta EE', title: 'J2EE / Jakarta EE Multi-Tier Architecture' },
+          { id: '3.5', anchor: 'topic-3-5', shortLabel: '3.5 JDBC, JNDI & JMS', title: 'Enterprise Middleware: JDBC, JNDI & JMS' },
+          { id: '3.6', anchor: 'topic-3-6', shortLabel: '3.6 RMI & CORBA', title: 'Distributed Objects: Java RMI & CORBA' },
         ],
       },
       {
         code: 'U4',
         shortTitle: 'Analysis & ATAM',
-        topicCount: 6,
+        topicCount: 5,
         fullTitle: 'Unit 4: Architecture Analysis & Design',
         topics: [
-          'Cost Benefit Analysis Method (CBAM)',
-          'Architecture Tradeoff Analysis Method (ATAM)',
-          'Active Reviews for Intermediate Designs (ARID)',
-          'Attribute-Driven Design (ADD)',
-          'Architecture Reuse Strategies',
-          'Domain-Specific Software Architecture (DSSA)',
+          { id: '4.1', anchor: 'topic-4-1', shortLabel: '4.1 ATAM Evaluation', title: 'Architecture Tradeoff Analysis Method (ATAM)' },
+          { id: '4.2', anchor: 'topic-4-2', shortLabel: '4.2 CBAM Economics', title: 'Cost Benefit Analysis Method (CBAM)' },
+          { id: '4.3', anchor: 'topic-4-3', shortLabel: '4.3 ARID Design Reviews', title: 'Active Reviews for Intermediate Designs (ARID)' },
+          { id: '4.4', anchor: 'topic-4-4', shortLabel: '4.4 Attribute-Driven (ADD)', title: 'Attribute-Driven Design (ADD) Method' },
+          { id: '4.5', anchor: 'topic-4-5', shortLabel: '4.5 Reuse & DSSA', title: 'Architecture Reuse & Domain-Specific Architecture (DSSA)' },
         ],
       },
       {
@@ -145,11 +147,11 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 5,
         fullTitle: 'Unit 5: Architecture Documentation',
         topics: [
-          'Principles of Sound Documentation',
-          'Refinement & Views',
-          'Context Diagrams',
-          'Documenting Variability',
-          'Documenting Interfaces & 7-Part Template',
+          { id: '5.1', anchor: 'topic-5-1', shortLabel: '5.1 Sound Documentation', title: 'Principles of Sound Architecture Documentation' },
+          { id: '5.2', anchor: 'topic-5-2', shortLabel: '5.2 Views & Refinement', title: 'Architectural Views, Viewtypes & Refinement' },
+          { id: '5.3', anchor: 'topic-5-3', shortLabel: '5.3 Context Diagrams', title: 'System Context Diagrams & Scope Boundaries' },
+          { id: '5.4', anchor: 'topic-5-4', shortLabel: '5.4 Documenting Variability', title: 'Documenting Variability & Software Product Lines' },
+          { id: '5.5', anchor: 'topic-5-5', shortLabel: '5.5 Interfaces & 7-Part', title: 'Documenting Interfaces & View Packet 7-Part Template' },
         ],
       },
     ],
@@ -162,63 +164,34 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
     fullName: 'CS702(D) · Big Data',
     brandTitle: 'CS702(D) DataNotes',
     icon: 'hub',
-    unit1ShortTitle: 'Intro to Big Data',
-    unit1HeroTitle: 'Unit 1: Introduction to Big Data & Ecosystem Foundations',
-    unit1HeroDesc:
-      'Exam-focused notes for RGPV CS702(D) Big Data. Covers data classification, the 5 Vs, Traditional RDBMS vs. Big Data, lifecycle challenges, distributed scale-out infrastructure, and business drivers.',
     textbook: 'Tom White — Hadoop: The Definitive Guide (4th Ed.) & Rajaraman/Ullman — Mining of Massive Datasets',
-    examBlueprintTitle: '7-Mark RGPV Exam Answer Blueprint: CS702(D) Unit 1 Strategy',
-    unit1Topics: [
+    units: [
       {
-        id: '1.1',
-        anchor: 'topic-1-1',
-        shortLabel: '1.1 Evolution & Data Types',
-        title: 'Introduction, Evolution & Types of Big Data',
+        code: 'U1',
+        shortTitle: 'Intro to Big Data',
+        topicCount: 6,
+        fullTitle: 'Unit 1: Introduction to Big Data & Ecosystem Foundations',
+        topics: [
+          { id: '1.1', anchor: 'topic-1-1', shortLabel: '1.1 Evolution & Data Types', title: 'Introduction, Evolution & Types of Big Data' },
+          { id: '1.2', anchor: 'topic-1-2', shortLabel: '1.2 The 5 Vs of Big Data', title: 'Characteristics of Big Data (Volume, Velocity, Variety, Veracity, Value)' },
+          { id: '1.3', anchor: 'topic-1-3', shortLabel: '1.3 Traditional vs Big Data', title: 'Traditional RDBMS Data vs. Big Data Architecture' },
+          { id: '1.4', anchor: 'topic-1-4', shortLabel: '1.4 Challenges & Lifecycle', title: 'Challenges in Handling Big Data' },
+          { id: '1.5', anchor: 'topic-1-5', shortLabel: '1.5 Infrastructure & Scale', title: 'Big Data Infrastructure: Scale-Up vs. Scale-Out Clusters' },
+          { id: '1.6', anchor: 'topic-1-6', shortLabel: '1.6 Technologies & Drivers', title: 'Big Data Technologies & Market/Business Drivers' },
+        ],
       },
-      {
-        id: '1.2',
-        anchor: 'topic-1-2',
-        shortLabel: '1.2 The 5 Vs of Big Data',
-        title: 'Characteristics of Big Data (Volume, Velocity, Variety, Veracity, Value)',
-      },
-      {
-        id: '1.3',
-        anchor: 'topic-1-3',
-        shortLabel: '1.3 Traditional vs Big Data',
-        title: 'Traditional RDBMS Data vs. Big Data Architecture',
-      },
-      {
-        id: '1.4',
-        anchor: 'topic-1-4',
-        shortLabel: '1.4 Challenges & Lifecycle',
-        title: 'Challenges in Handling Big Data',
-      },
-      {
-        id: '1.5',
-        anchor: 'topic-1-5',
-        shortLabel: '1.5 Infrastructure & Scale',
-        title: 'Big Data Infrastructure: Scale-Up vs. Scale-Out Clusters',
-      },
-      {
-        id: '1.6',
-        anchor: 'topic-1-6',
-        shortLabel: '1.6 Technologies & Drivers',
-        title: 'Big Data Technologies & Market/Business Drivers',
-      },
-    ],
-    otherUnits: [
       {
         code: 'U2',
         shortTitle: 'Hadoop & MapReduce',
         topicCount: 6,
         fullTitle: 'Unit 2: Introduction to Hadoop & Big Data Technologies',
         topics: [
-          'Apache Hadoop Overview & Hadoop vs. RDBMS',
-          'HDFS Architecture (NameNode, DataNode, Secondary NameNode)',
-          'Block Replication & Basic HDFS Commands',
-          'MapReduce Programming Model (Map, Shuffle/Sort, Reduce)',
-          'YARN (ResourceManager & NodeManager)',
-          'Hadoop Common & Ecosystem Overview',
+          { id: '2.1', anchor: 'topic-2-1', shortLabel: '2.1 Hadoop vs RDBMS', title: 'Apache Hadoop Overview & Hadoop vs. RDBMS' },
+          { id: '2.2', anchor: 'topic-2-2', shortLabel: '2.2 HDFS Architecture', title: 'HDFS Architecture (NameNode, DataNode & Replication)' },
+          { id: '2.3', anchor: 'topic-2-3', shortLabel: '2.3 HDFS Commands & I/O', title: 'Basic HDFS Shell Commands & Read/Write Anatomy' },
+          { id: '2.4', anchor: 'topic-2-4', shortLabel: '2.4 MapReduce Model', title: 'MapReduce Programming Model & Execution Flow' },
+          { id: '2.5', anchor: 'topic-2-5', shortLabel: '2.5 YARN Architecture', title: 'YARN (ResourceManager, NodeManager & Containers)' },
+          { id: '2.6', anchor: 'topic-2-6', shortLabel: '2.6 Hadoop Ecosystem', title: 'Hadoop Common & Ecosystem Tools Overview' },
         ],
       },
       {
@@ -227,12 +200,12 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 6,
         fullTitle: 'Unit 3: Processing Big Data (Apache Hive & Apache Pig)',
         topics: [
-          'Apache Hive Architecture & Metastore',
-          'HiveQL Data Types, Tables (Managed vs External) & Partitioning',
-          'User-Defined Functions (UDFs) in Hive',
-          'Apache Pig Latin Data Model (Atom, Tuple, Bag, Map)',
-          'Pig Execution Modes (Local vs MapReduce)',
-          'Hive vs Pig vs MapReduce Comparison',
+          { id: '3.1', anchor: 'topic-3-1', shortLabel: '3.1 Hive & Metastore', title: 'Apache Hive Architecture & Metastore' },
+          { id: '3.2', anchor: 'topic-3-2', shortLabel: '3.2 HiveQL & Tables', title: 'HiveQL Data Types, Managed/External Tables & Partitioning' },
+          { id: '3.3', anchor: 'topic-3-3', shortLabel: '3.3 Hive UDFs', title: 'User-Defined Functions (UDF, UDAF, UDTF) in Hive' },
+          { id: '3.4', anchor: 'topic-3-4', shortLabel: '3.4 Pig Latin Model', title: 'Apache Pig & Pig Latin Data Model (Atom, Tuple, Bag, Map)' },
+          { id: '3.5', anchor: 'topic-3-5', shortLabel: '3.5 Pig Modes & Ops', title: 'Pig Execution Modes & Relational Operators' },
+          { id: '3.6', anchor: 'topic-3-6', shortLabel: '3.6 Hive vs Pig vs MR', title: 'Hive vs. Pig vs. MapReduce Comparison' },
         ],
       },
       {
@@ -241,12 +214,12 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 6,
         fullTitle: 'Unit 4: NoSQL Databases & MongoDB',
         topics: [
-          'Rationale Behind NoSQL & BASE vs ACID',
-          'CAP Theorem (Consistency, Availability, Partition Tolerance)',
-          '4 NoSQL Models (Key-Value, Document, Column-Family, Graph)',
-          'MongoDB Architecture & BSON Document Model',
-          'MongoDB CRUD Operations & Aggregation Pipeline',
-          'Indexing, Sharding & Schema Design',
+          { id: '4.1', anchor: 'topic-4-1', shortLabel: '4.1 NoSQL & BASE', title: 'Rationale Behind NoSQL & BASE vs. ACID' },
+          { id: '4.2', anchor: 'topic-4-2', shortLabel: '4.2 CAP Theorem', title: 'CAP Theorem (Consistency, Availability, Partition Tolerance)' },
+          { id: '4.3', anchor: 'topic-4-3', shortLabel: '4.3 4 NoSQL Models', title: 'Four NoSQL Database Models (KV, Document, Column, Graph)' },
+          { id: '4.4', anchor: 'topic-4-4', shortLabel: '4.4 MongoDB & BSON', title: 'MongoDB Architecture & BSON Document Model' },
+          { id: '4.5', anchor: 'topic-4-5', shortLabel: '4.5 MongoDB CRUD', title: 'MongoDB CRUD Operations & Aggregation Pipeline' },
+          { id: '4.6', anchor: 'topic-4-6', shortLabel: '4.6 Indexing & Sharding', title: 'Indexing, Replica Sets & Sharding in MongoDB' },
         ],
       },
       {
@@ -255,11 +228,11 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 5,
         fullTitle: 'Unit 5: Mining Social Network Graphs',
         topics: [
-          'Social Networks as Graphs & Centrality Metrics',
-          'Community Detection & Girvan-Newman Clustering',
-          'PageRank & Link Analysis Foundations',
-          'Recommender Systems: Collaborative Filtering',
-          'Content-Based Filtering & Hybrid Engines',
+          { id: '5.1', anchor: 'topic-5-1', shortLabel: '5.1 Graphs & Centrality', title: 'Social Networks as Graphs & Centrality Metrics' },
+          { id: '5.2', anchor: 'topic-5-2', shortLabel: '5.2 Community Detection', title: 'Community Detection & Girvan-Newman Clustering' },
+          { id: '5.3', anchor: 'topic-5-3', shortLabel: '5.3 PageRank & Links', title: 'PageRank & Link Analysis Foundations' },
+          { id: '5.4', anchor: 'topic-5-4', shortLabel: '5.4 Collaborative Filter', title: 'Recommender Systems: Collaborative Filtering' },
+          { id: '5.5', anchor: 'topic-5-5', shortLabel: '5.5 Content & Hybrid', title: 'Content-Based Filtering & Hybrid Recommendation Engines' },
         ],
       },
     ],
@@ -272,69 +245,35 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
     fullName: 'CS703(A) · Cryptography & Info Security',
     brandTitle: 'CS703(A) CryptoNotes',
     icon: 'enhanced_encryption',
-    unit1ShortTitle: 'Math & Classical Crypto',
-    unit1HeroTitle: 'Unit 1: Mathematical Foundations, Classical & Symmetric Ciphers',
-    unit1HeroDesc:
-      'Exam-ready notes for RGPV CS703(A) Cryptography & Information Security. Covers CIA & OSI security architecture, modular arithmetic, Extended Euclid inverses, classical ciphers, Feistel structure, DES, 3DES, and AES.',
     textbook: 'William Stallings — Cryptography and Network Security (6th/7th Ed.) & Atul Kahate',
-    examBlueprintTitle: '7-Mark RGPV Exam Answer Blueprint: CS703(A) Unit 1 Strategy',
-    unit1Topics: [
+    units: [
       {
-        id: '1.1',
-        anchor: 'topic-1-1',
-        shortLabel: '1.1 Security Goals & OSI',
-        title: 'Security Goals (CIA Triad) & OSI Security Architecture',
+        code: 'U1',
+        shortTitle: 'Math & Classical Crypto',
+        topicCount: 7,
+        fullTitle: 'Unit 1: Mathematical Foundations, Classical & Symmetric Ciphers',
+        topics: [
+          { id: '1.1', anchor: 'topic-1-1', shortLabel: '1.1 Security Goals & OSI', title: 'Security Goals (CIA Triad) & OSI Security Architecture' },
+          { id: '1.2', anchor: 'topic-1-2', shortLabel: '1.2 Number Theory & Mod', title: 'Number Theory, Modular Arithmetic & Euler’s Totient' },
+          { id: '1.3', anchor: 'topic-1-3', shortLabel: '1.3 Extended Euclid', title: 'Euclidean & Extended Euclidean Algorithm (Modular Inverse)' },
+          { id: '1.4', anchor: 'topic-1-4', shortLabel: '1.4 Substitution Ciphers', title: 'Classical Substitution Ciphers (Caesar, Playfair, Hill, Vigenère)' },
+          { id: '1.5', anchor: 'topic-1-5', shortLabel: '1.5 Transposition & Stego', title: 'Transposition Ciphers, Rotor Machines & Steganography' },
+          { id: '1.6', anchor: 'topic-1-6', shortLabel: '1.6 Block Ciphers & Feistel', title: 'Symmetric Block Cipher Principles & Feistel Structure' },
+          { id: '1.7', anchor: 'topic-1-7', shortLabel: '1.7 DES, 3DES & AES', title: 'DES, Triple DES, AES & Differential/Linear Cryptanalysis' },
+        ],
       },
-      {
-        id: '1.2',
-        anchor: 'topic-1-2',
-        shortLabel: '1.2 Number Theory & Mod',
-        title: 'Number Theory, Modular Arithmetic & Euler’s Totient',
-      },
-      {
-        id: '1.3',
-        anchor: 'topic-1-3',
-        shortLabel: '1.3 Extended Euclid',
-        title: 'Euclidean & Extended Euclidean Algorithm (Modular Inverse)',
-      },
-      {
-        id: '1.4',
-        anchor: 'topic-1-4',
-        shortLabel: '1.4 Substitution Ciphers',
-        title: 'Classical Substitution Ciphers (Caesar, Playfair, Hill, Vigenère)',
-      },
-      {
-        id: '1.5',
-        anchor: 'topic-1-5',
-        shortLabel: '1.5 Transposition & Stego',
-        title: 'Transposition Ciphers, Rotor Machines & Steganography',
-      },
-      {
-        id: '1.6',
-        anchor: 'topic-1-6',
-        shortLabel: '1.6 Block Ciphers & Feistel',
-        title: 'Symmetric Block Cipher Principles & Feistel Structure',
-      },
-      {
-        id: '1.7',
-        anchor: 'topic-1-7',
-        shortLabel: '1.7 DES, 3DES & AES',
-        title: 'DES, Triple DES, AES & Differential/Linear Cryptanalysis',
-      },
-    ],
-    otherUnits: [
       {
         code: 'U2',
         shortTitle: 'Modes & Public-Key',
         topicCount: 6,
         fullTitle: 'Unit 2: Block Cipher Operation & Public-Key Cryptography',
         topics: [
-          'Block Cipher Modes (ECB, CBC, CFB, OFB, CTR)',
-          'Principles of Public-Key Cryptosystems',
-          'RSA Algorithm (Key Generation, Encryption & Decryption)',
-          'Diffie-Hellman Key Exchange & Man-in-the-Middle',
-          'ElGamal Cryptosystem',
-          'Elliptic Curve Cryptography (ECC) Basics',
+          { id: '2.1', anchor: 'topic-2-1', shortLabel: '2.1 Block Cipher Modes', title: 'Block Cipher Modes of Operation (ECB, CBC, CFB, OFB, CTR)' },
+          { id: '2.2', anchor: 'topic-2-2', shortLabel: '2.2 Public-Key Principles', title: 'Principles of Public-Key Cryptosystems' },
+          { id: '2.3', anchor: 'topic-2-3', shortLabel: '2.3 RSA Algorithm', title: 'RSA Algorithm (Key Generation, Encryption & Worked Example)' },
+          { id: '2.4', anchor: 'topic-2-4', shortLabel: '2.4 Diffie-Hellman & MITM', title: 'Diffie-Hellman Key Exchange & Man-in-the-Middle Attack' },
+          { id: '2.5', anchor: 'topic-2-5', shortLabel: '2.5 ElGamal Cryptosystem', title: 'ElGamal Public-Key Cryptosystem' },
+          { id: '2.6', anchor: 'topic-2-6', shortLabel: '2.6 Elliptic Curve (ECC)', title: 'Elliptic Curve Cryptography (ECC) Foundations' },
         ],
       },
       {
@@ -343,12 +282,12 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 6,
         fullTitle: 'Unit 3: Authentication, Hash Functions & Key Management',
         topics: [
-          'Message Authentication Codes (MAC, HMAC, CMAC)',
-          'Cryptographic Hash Functions (MD5 & SHA Family)',
-          'Birthday Attack & Collision Resistance',
-          'Digital Signatures (DSS / DSA & ElGamal Scheme)',
-          'Kerberos Authentication Protocol',
-          'X.509 Certificates & Public Key Infrastructure (PKI)',
+          { id: '3.1', anchor: 'topic-3-1', shortLabel: '3.1 MAC, HMAC & CMAC', title: 'Message Authentication Requirements, MAC, HMAC & CMAC' },
+          { id: '3.2', anchor: 'topic-3-2', shortLabel: '3.2 MD5 & SHA Hash', title: 'Cryptographic Hash Functions (MD5, SHA-1 & SHA-256)' },
+          { id: '3.3', anchor: 'topic-3-3', shortLabel: '3.3 Birthday Attack', title: 'Birthday Attack & Collision Resistance' },
+          { id: '3.4', anchor: 'topic-3-4', shortLabel: '3.4 Digital Signatures', title: 'Digital Signatures (DSS / DSA & ElGamal Scheme)' },
+          { id: '3.5', anchor: 'topic-3-5', shortLabel: '3.5 Kerberos Protocol', title: 'Kerberos Authentication Service (AS, TGS & Tickets)' },
+          { id: '3.6', anchor: 'topic-3-6', shortLabel: '3.6 X.509 & PKI', title: 'X.509 Certificates & Public Key Infrastructure (PKI)' },
         ],
       },
       {
@@ -357,11 +296,11 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 5,
         fullTitle: 'Unit 4: Transport-Level & Wireless Network Security',
         topics: [
-          'Web Security Threats & HTTPS Architecture',
-          'SSL / TLS Handshake & Record Protocol',
-          'Secure Shell (SSH) Architecture & Tunneling',
-          'Wireless Security Threats & WEP Vulnerabilities',
-          'IEEE 802.11i (WPA2 / RSN) Wireless Security',
+          { id: '4.1', anchor: 'topic-4-1', shortLabel: '4.1 Web Threats & HTTPS', title: 'Web Security Considerations & HTTPS Architecture' },
+          { id: '4.2', anchor: 'topic-4-2', shortLabel: '4.2 SSL / TLS Protocol', title: 'SSL / TLS Handshake & Record Protocol' },
+          { id: '4.3', anchor: 'topic-4-3', shortLabel: '4.3 Secure Shell (SSH)', title: 'SSH Architecture (Transport, User Auth & Connection Layers)' },
+          { id: '4.4', anchor: 'topic-4-4', shortLabel: '4.4 Wireless & WEP Flaws', title: 'Wireless Security Threats & WEP Vulnerabilities' },
+          { id: '4.5', anchor: 'topic-4-5', shortLabel: '4.5 IEEE 802.11i (WPA2)', title: 'IEEE 802.11i (RSN / WPA2) & 4-Way Handshake' },
         ],
       },
       {
@@ -370,12 +309,12 @@ export const SUBJECTS: Record<SubjectId, SubjectConfig> = {
         topicCount: 6,
         fullTitle: 'Unit 5: Email Security, IP Security & Case Studies',
         topics: [
-          'Pretty Good Privacy (PGP) & Web of Trust',
-          'S/MIME Email Security',
-          'IPsec Architecture (Transport vs Tunnel Mode)',
-          'Authentication Header (AH), ESP & IKE',
-          'Secure Multiparty Computation & Virtual Elections',
-          'Single Sign-On (SSO), Secure Payments & XSS Defense',
+          { id: '5.1', anchor: 'topic-5-1', shortLabel: '5.1 PGP & Web of Trust', title: 'Pretty Good Privacy (PGP) Services & Web of Trust' },
+          { id: '5.2', anchor: 'topic-5-2', shortLabel: '5.2 S/MIME Security', title: 'S/MIME Email Security & Comparison with PGP' },
+          { id: '5.3', anchor: 'topic-5-3', shortLabel: '5.3 IPsec Modes', title: 'IPsec Architecture: Transport Mode vs. Tunnel Mode' },
+          { id: '5.4', anchor: 'topic-5-4', shortLabel: '5.4 AH, ESP & IKE', title: 'Authentication Header (AH), ESP & Internet Key Exchange (IKE)' },
+          { id: '5.5', anchor: 'topic-5-5', shortLabel: '5.5 SMC & Virtual Voting', title: 'Case Studies: Secure Multiparty Computation & Virtual Elections' },
+          { id: '5.6', anchor: 'topic-5-6', shortLabel: '5.6 SSO, Payments & XSS', title: 'Case Studies: SSO, Secure Payment Transactions & XSS Defense' },
         ],
       },
     ],
@@ -387,6 +326,3 @@ export const SUBJECT_LIST: SubjectConfig[] = [
   SUBJECTS.cs702d,
   SUBJECTS.cs703a,
 ];
-
-export const UNIT_1_TOPICS = SUBJECTS.cs701.unit1Topics;
-export const OTHER_UNITS = SUBJECTS.cs701.otherUnits;

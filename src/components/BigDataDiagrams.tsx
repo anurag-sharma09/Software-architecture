@@ -627,3 +627,858 @@ export function BigDataEcosystemDiagram() {
     </DiagramFigure>
   );
 }
+
+
+export function HdfsArchitectureDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    namenode: {
+      label: 'NameNode (Master Metadata Server)',
+      note: 'Exam point: Stores filesystem namespace tree (FsImage) & EditLog in RAM, maps filenames to 128 MB block IDs, and tracks DataNode heartbeats every 3s.',
+    },
+    secondary: {
+      label: 'Secondary NameNode (Checkpointing Helper)',
+      note: 'Exam point: NOT a hot standby! Periodically merges FsImage + EditLog to prevent EditLog bloat so NameNode restarts faster.',
+    },
+    datanodes: {
+      label: 'DataNodes (Worker Storage Slaves)',
+      note: 'Exam point: Store actual 128 MB data blocks on local Linux disks with default 3× rack-aware replication (1 local rack + 2 on another rack).',
+    },
+    client: {
+      label: 'HDFS Client (Direct Block Transfer)',
+      note: 'Exam point: Asks NameNode for block locations, then reads/writes data directly from DataNodes—data never flows through NameNode!',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: HDFS Master-Worker Architecture (NameNode & DataNodes)"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 250" className="w-full h-auto" role="img" aria-label="HDFS NameNode and DataNode architecture diagram">
+        <defs>
+          <marker id="bd-hdfs-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00236F" />
+          </marker>
+        </defs>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'namenode' ? null : 'namenode'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'namenode' ? null : 'namenode'));
+            }
+          }}
+        >
+          <rect x="260" y="20" width="240" height="68" rx="8" fill={selectedKey === 'namenode' ? '#E1E1EF' : '#F4F4F2'} stroke="#1E3A8A" strokeWidth={selectedKey === 'namenode' ? '2.5' : '1.5'} />
+          <text x="380" y="46" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+            NameNode (Master)
+          </text>
+          <text x="380" y="68" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="12">
+            Metadata: FsImage + EditLog
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'secondary' ? null : 'secondary'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'secondary' ? null : 'secondary'));
+            }
+          }}
+        >
+          <rect x="540" y="20" width="195" height="68" rx="8" fill={selectedKey === 'secondary' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth={selectedKey === 'secondary' ? '2.5' : '1.5'} />
+          <text x="637" y="46" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Secondary NameNode
+          </text>
+          <text x="637" y="68" textAnchor="middle" fill="#4D2600" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Periodic Checkpoint Merge
+          </text>
+        </g>
+
+        <line x1="500" y1="54" x2="538" y2="54" stroke="#904D00" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#bd-hdfs-arrow)" />
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'client' ? null : 'client'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'client' ? null : 'client'));
+            }
+          }}
+        >
+          <rect x="24" y="90" width="150" height="64" rx="8" fill={selectedKey === 'client' ? '#D1FAE5' : '#ECFDF5'} stroke="#15803D" strokeWidth={selectedKey === 'client' ? '2.5' : '1.5'} />
+          <text x="99" y="118" textAnchor="middle" fill="#14532D" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            HDFS Client
+          </text>
+          <text x="99" y="138" textAnchor="middle" fill="#166534" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Read / Write Requests
+          </text>
+        </g>
+
+        <line x1="174" y1="106" x2="258" y2="62" stroke="#00236F" strokeWidth="1.5" markerEnd="url(#bd-hdfs-arrow)" />
+        <text x="195" y="72" fill="#00236F" fontFamily="Instrument Sans, sans-serif" fontSize="10" fontWeight="600">
+          Metadata
+        </text>
+        <line x1="174" y1="138" x2="256" y2="178" stroke="#15803D" strokeWidth="2" markerEnd="url(#bd-hdfs-arrow)" />
+        <text x="176" y="176" fill="#14532D" fontFamily="Instrument Sans, sans-serif" fontSize="10" fontWeight="600">
+          Block I/O
+        </text>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'datanodes' ? null : 'datanodes'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'datanodes' ? null : 'datanodes'));
+            }
+          }}
+        >
+          <line x1="380" y1="88" x2="320" y2="148" stroke="#757682" strokeWidth="1.5" strokeDasharray="3 3" />
+          <line x1="380" y1="88" x2="480" y2="148" stroke="#757682" strokeWidth="1.5" strokeDasharray="3 3" />
+          <line x1="380" y1="88" x2="640" y2="148" stroke="#757682" strokeWidth="1.5" strokeDasharray="3 3" />
+
+          {[
+            { x: 245, label: 'DataNode 1 (Rack 1)', blocks: 'Blk A · Blk B' },
+            { x: 405, label: 'DataNode 2 (Rack 2)', blocks: 'Blk A · Blk C' },
+            { x: 565, label: 'DataNode 3 (Rack 2)', blocks: 'Blk A · Blk B' },
+          ].map((dn) => (
+            <g key={dn.label}>
+              <rect x={dn.x} y="150" width="146" height="76" rx="8" fill={selectedKey === 'datanodes' ? '#E1E1EF' : '#FFFFFF'} stroke="#1E3A8A" strokeWidth={selectedKey === 'datanodes' ? '2.5' : '1.5'} />
+              <text x={dn.x + 73} y="175" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+                {dn.label}
+              </text>
+              <rect x={dn.x + 14} y="186" width="118" height="26" rx="4" fill="#F4F4F2" stroke="#C5C5D3" />
+              <text x={dn.x + 73} y="203" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="11">
+                {dn.blocks}
+              </text>
+            </g>
+          ))}
+        </g>
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function MapReduceFlowDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    split: {
+      label: '1. Input Split & RecordReader',
+      note: 'Exam point: Splits input file into logical chunks (typically 128 MB matching HDFS blocks) and emits (key, value) pairs like (offset, line).',
+    },
+    map: {
+      label: '2. Map Phase (Parallel Tasks)',
+      note: 'Exam point: User map() runs close to the data block and transforms each input pair into intermediate pairs: e.g., ("big", 1), ("data", 1).',
+    },
+    shuffle: {
+      label: '3. Shuffle, Sort & Combiner',
+      note: 'Exam point: Framework groups and sorts all values by identical key across nodes: ("big", [1, 1]), ("data", [1]). Combiner does optional local pre-aggregation.',
+    },
+    reduce: {
+      label: '4. Reduce Phase & HDFS Output',
+      note: 'Exam point: User reduce() aggregates each key’s value list and writes final output part-r-00000 back to HDFS: ("big", 2), ("data", 1).',
+    },
+  };
+
+  const stages = [
+    { key: 'split', x: 24, title: '1. Input Split', line1: 'Line 1: "big data"', line2: 'Line 2: "big fast"', fill: '#F4F4F2', active: '#E1E1EF', stroke: '#1E3A8A', color: '#00236F' },
+    { key: 'map', x: 204, title: '2. Map()', line1: '("big", 1) ("data", 1)', line2: '("big", 1) ("fast", 1)', fill: '#FFEDE3', active: '#FFDCC3', stroke: '#D97707', color: '#4D2600' },
+    { key: 'shuffle', x: 384, title: '3. Shuffle & Sort', line1: '("big", [1, 1])', line2: '("data", [1]) ("fast", [1])', fill: '#F4F4F2', active: '#E1E1EF', stroke: '#1E3A8A', color: '#00236F' },
+    { key: 'reduce', x: 564, title: '4. Reduce()', line1: '("big", 2)', line2: '("data", 1) ("fast", 1)', fill: '#ECFDF5', active: '#D1FAE5', stroke: '#15803D', color: '#14532D' },
+  ];
+
+  return (
+    <DiagramFigure
+      title="Diagram: MapReduce WordCount Pipeline (Click Any Phase)"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 155" className="w-full h-auto" role="img" aria-label="MapReduce execution pipeline diagram">
+        <defs>
+          <marker id="bd-mr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00236F" />
+          </marker>
+        </defs>
+        {stages.map((st, i) => {
+          const isSelected = selectedKey === st.key;
+          return (
+            <g key={st.key}>
+              <g
+                className="cursor-pointer"
+                onClick={() => setSelectedKey((p) => (p === st.key ? null : st.key))}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedKey((p) => (p === st.key ? null : st.key));
+                  }
+                }}
+              >
+                <rect x={st.x} y="24" width="162" height="106" rx="8" fill={isSelected ? st.active : st.fill} stroke={st.stroke} strokeWidth={isSelected ? '2.5' : '1.5'} />
+                <text x={st.x + 81} y="52" textAnchor="middle" fill={st.color} fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+                  {st.title}
+                </text>
+                <text x={st.x + 81} y="80" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="10.5">
+                  {st.line1}
+                </text>
+                <text x={st.x + 81} y="102" textAnchor="middle" fill="#444651" fontFamily="Space Mono, monospace" fontSize="10.5">
+                  {st.line2}
+                </text>
+              </g>
+              {i < stages.length - 1 && (
+                <line x1={st.x + 162} y1="77" x2={st.x + 180} y2="77" stroke="#00236F" strokeWidth="2" markerEnd="url(#bd-mr-arrow)" />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function HiveArchitectureDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    clients: {
+      label: 'Hive Clients (CLI, Beeline, JDBC/ODBC)',
+      note: 'Exam point: Users submit HiveQL queries via CLI, Web UI, or JDBC/ODBC drivers through HiveServer2 (Thrift protocol).',
+    },
+    driver: {
+      label: 'Driver, Compiler & Optimizer',
+      note: 'Exam point: Parses HiveQL into an Abstract Syntax Tree (AST), validates schemas via Metastore, and compiles an optimized DAG of MapReduce/Tez/Spark jobs.',
+    },
+    metastore: {
+      label: 'Metastore (RDBMS Catalog)',
+      note: 'Exam point: Stores table schemas, column types, partitions, and HDFS file locations in MySQL/PostgreSQL (not in HDFS!).',
+    },
+    exec: {
+      label: 'Execution Engine → Hadoop (YARN + HDFS)',
+      note: 'Exam point: Submits compiled execution tasks to YARN/MapReduce/Tez to read/write datasets stored in HDFS.',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: Apache Hive Architecture & Metastore Flow"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 220" className="w-full h-auto" role="img" aria-label="Apache Hive architecture diagram">
+        <defs>
+          <marker id="bd-hive-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00236F" />
+          </marker>
+        </defs>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'clients' ? null : 'clients'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'clients' ? null : 'clients'));
+            }
+          }}
+        >
+          <rect x="24" y="34" width="160" height="84" rx="8" fill={selectedKey === 'clients' ? '#E1E1EF' : '#F4F4F2'} stroke="#1E3A8A" strokeWidth={selectedKey === 'clients' ? '2.5' : '1.5'} />
+          <text x="104" y="64" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Hive Clients
+          </text>
+          <text x="104" y="86" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Beeline · JDBC · ODBC
+          </text>
+          <text x="104" y="104" textAnchor="middle" fill="#00236F" fontFamily="Space Mono, monospace" fontSize="10">
+            HiveQL Query
+          </text>
+        </g>
+
+        <line x1="184" y1="76" x2="232" y2="76" stroke="#00236F" strokeWidth="2" markerEnd="url(#bd-hive-arrow)" />
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'driver' ? null : 'driver'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'driver' ? null : 'driver'));
+            }
+          }}
+        >
+          <rect x="236" y="24" width="236" height="104" rx="8" fill={selectedKey === 'driver' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth={selectedKey === 'driver' ? '2.5' : '1.5'} />
+          <text x="354" y="50" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+            Hive Services Core
+          </text>
+          <text x="354" y="74" textAnchor="middle" fill="#4D2600" fontFamily="Instrument Sans, sans-serif" fontSize="12">
+            Driver → Compiler → Optimizer
+          </text>
+          <text x="354" y="96" textAnchor="middle" fill="#904D00" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Converts SQL into MapReduce/Tez DAG
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'metastore' ? null : 'metastore'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'metastore' ? null : 'metastore'));
+            }
+          }}
+        >
+          <rect x="264" y="148" width="180" height="54" rx="8" fill={selectedKey === 'metastore' ? '#E1E1EF' : '#FFFFFF'} stroke="#1E3A8A" strokeWidth={selectedKey === 'metastore' ? '2.5' : '1.5'} />
+          <text x="354" y="172" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Metastore (MySQL/Derby)
+          </text>
+          <text x="354" y="190" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Table Schemas &amp; Partitions
+          </text>
+        </g>
+        <line x1="354" y1="128" x2="354" y2="146" stroke="#00236F" strokeWidth="1.5" markerEnd="url(#bd-hive-arrow)" />
+
+        <line x1="472" y1="76" x2="522" y2="76" stroke="#00236F" strokeWidth="2" markerEnd="url(#bd-hive-arrow)" />
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'exec' ? null : 'exec'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'exec' ? null : 'exec'));
+            }
+          }}
+        >
+          <rect x="526" y="34" width="210" height="84" rx="8" fill={selectedKey === 'exec' ? '#D1FAE5' : '#ECFDF5'} stroke="#15803D" strokeWidth={selectedKey === 'exec' ? '2.5' : '1.5'} />
+          <text x="631" y="64" textAnchor="middle" fill="#14532D" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Execution Engine
+          </text>
+          <text x="631" y="86" textAnchor="middle" fill="#166534" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            MapReduce / Tez / Spark
+          </text>
+          <text x="631" y="104" textAnchor="middle" fill="#14532D" fontFamily="Space Mono, monospace" fontSize="10">
+            HDFS Data Files
+          </text>
+        </g>
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function PigDataModelDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    atom: {
+      label: '1. Atom (Scalar Value)',
+      note: 'Exam point: Any single atomic value regardless of type—int, float, chararray, e.g., "CS702" or 92.',
+    },
+    tuple: {
+      label: '2. Tuple (Ordered Field Record)',
+      note: 'Exam point: An ordered sequence of fields enclosed in parentheses (like a row), e.g., (101, "Anurag", 88.5).',
+    },
+    bag: {
+      label: '3. Bag (Unordered Collection of Tuples)',
+      note: 'Exam point: Denoted by curly braces { }. Allows duplicate tuples and acts like a flexible relation/table.',
+    },
+    map: {
+      label: '4. Map (Key-Value Lookup)',
+      note: 'Exam point: Set of key#value pairs inside square brackets [ ], where keys are chararray, e.g., ["dept"#"CSE"].',
+    },
+  };
+
+  const types = [
+    { key: 'atom', x: 24, title: 'Atom', syntax: "'RGPV'", desc: 'Single scalar value', fill: '#F4F4F2', active: '#E1E1EF', stroke: '#1E3A8A', color: '#00236F' },
+    { key: 'tuple', x: 204, title: 'Tuple ( )', syntax: "(101, 'BigData', 9)", desc: 'Ordered set of fields', fill: '#FFEDE3', active: '#FFDCC3', stroke: '#D97707', color: '#4D2600' },
+    { key: 'bag', x: 384, title: 'Bag { }', syntax: "{(1,'A'), (2,'B')}", desc: 'Collection of tuples', fill: '#F4F4F2', active: '#E1E1EF', stroke: '#1E3A8A', color: '#00236F' },
+    { key: 'map', x: 564, title: 'Map [ ]', syntax: "['key'#'val']", desc: 'Chararray key → value', fill: '#ECFDF5', active: '#D1FAE5', stroke: '#15803D', color: '#14532D' },
+  ];
+
+  return (
+    <DiagramFigure
+      title="Diagram: Pig Latin Nested Data Model (Atom → Tuple → Bag → Map)"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 150" className="w-full h-auto" role="img" aria-label="Apache Pig Latin data model diagram">
+        {types.map((item) => {
+          const isSelected = selectedKey === item.key;
+          return (
+            <g
+              key={item.key}
+              className="cursor-pointer"
+              onClick={() => setSelectedKey((p) => (p === item.key ? null : item.key))}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedKey((p) => (p === item.key ? null : item.key));
+                }
+              }}
+            >
+              <rect x={item.x} y="24" width="166" height="102" rx="8" fill={isSelected ? item.active : item.fill} stroke={item.stroke} strokeWidth={isSelected ? '2.5' : '1.5'} />
+              <text x={item.x + 83} y="52" textAnchor="middle" fill={item.color} fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+                {item.title}
+              </text>
+              <text x={item.x + 83} y="78" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="11">
+                {item.syntax}
+              </text>
+              <text x={item.x + 83} y="106" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+                {item.desc}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function CapTheoremDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    ca: {
+      label: 'CA (Consistency + Availability — Single-Site RDBMS)',
+      note: 'Exam point: Traditional MySQL/PostgreSQL without network partitions. In distributed networks, partitions are inevitable, so you must pick CP or AP.',
+    },
+    cp: {
+      label: 'CP (Consistency + Partition Tolerance — MongoDB, HBase)',
+      note: 'Exam point: During a network split, refuses stale writes/reads on the minority partition to preserve strict consistency.',
+    },
+    ap: {
+      label: 'AP (Availability + Partition Tolerance — Cassandra, DynamoDB)',
+      note: 'Exam point: Every non-failing node responds even during a split, converging later via Eventual Consistency (BASE).',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: Brewer's CAP Theorem Triangle (Click CA / CP / AP Edges)"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 245" className="w-full h-auto" role="img" aria-label="CAP Theorem triangle diagram">
+        <polygon points="380,38 190,206 570,206" fill="#F4F4F2" stroke="#757682" strokeWidth="2" />
+
+        <circle cx="380" cy="38" r="24" fill="#00236F" />
+        <text x="380" y="43" textAnchor="middle" fill="#FFFFFF" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+          C
+        </text>
+        <text x="380" y="12" textAnchor="middle" fill="#00236F" fontFamily="Instrument Sans, sans-serif" fontSize="12" fontWeight="700">
+          Consistency
+        </text>
+
+        <circle cx="190" cy="206" r="24" fill="#904D00" />
+        <text x="190" y="211" textAnchor="middle" fill="#FFFFFF" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+          A
+        </text>
+        <text x="130" y="211" textAnchor="middle" fill="#4D2600" fontFamily="Instrument Sans, sans-serif" fontSize="12" fontWeight="700">
+          Availability
+        </text>
+
+        <circle cx="570" cy="206" r="24" fill="#15803D" />
+        <text x="570" y="211" textAnchor="middle" fill="#FFFFFF" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+          P
+        </text>
+        <text x="648" y="211" textAnchor="middle" fill="#14532D" fontFamily="Instrument Sans, sans-serif" fontSize="12" fontWeight="700">
+          Partition Tol.
+        </text>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'ca' ? null : 'ca'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'ca' ? null : 'ca'));
+            }
+          }}
+        >
+          <rect x="132" y="96" width="142" height="44" rx="6" fill={selectedKey === 'ca' ? '#E1E1EF' : '#FFFFFF'} stroke="#1E3A8A" strokeWidth={selectedKey === 'ca' ? '2.5' : '1.5'} />
+          <text x="203" y="116" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+            CA (RDBMS)
+          </text>
+          <text x="203" y="132" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="10">
+            MySQL · Postgres
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'cp' ? null : 'cp'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'cp' ? null : 'cp'));
+            }
+          }}
+        >
+          <rect x="486" y="96" width="150" height="44" rx="6" fill={selectedKey === 'cp' ? '#D1FAE5' : '#FFFFFF'} stroke="#15803D" strokeWidth={selectedKey === 'cp' ? '2.5' : '1.5'} />
+          <text x="561" y="116" textAnchor="middle" fill="#14532D" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+            CP (Consistent)
+          </text>
+          <text x="561" y="132" textAnchor="middle" fill="#166534" fontFamily="Instrument Sans, sans-serif" fontSize="10">
+            MongoDB · HBase
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'ap' ? null : 'ap'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'ap' ? null : 'ap'));
+            }
+          }}
+        >
+          <rect x="302" y="186" width="156" height="44" rx="6" fill={selectedKey === 'ap' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth={selectedKey === 'ap' ? '2.5' : '1.5'} />
+          <text x="380" y="206" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+            AP (Available)
+          </text>
+          <text x="380" y="222" textAnchor="middle" fill="#904D00" fontFamily="Instrument Sans, sans-serif" fontSize="10">
+            Cassandra · CouchDB
+          </text>
+        </g>
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function MongoSchemaDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    hierarchy: {
+      label: 'MongoDB Hierarchy (Database → Collection → Document)',
+      note: 'Exam point: Replaces SQL Table/Row/Column with Collection/BSON Document/Field. Documents in the same collection do not need identical fields!',
+    },
+    bson: {
+      label: 'BSON (Binary JSON) & _id Primary Key',
+      note: 'Exam point: Supports embedded sub-documents, arrays, Date, and 12-byte ObjectId (_id), avoiding expensive multi-table SQL JOINs.',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: RDBMS Table Hierarchy vs. MongoDB BSON Document Model"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 190" className="w-full h-auto" role="img" aria-label="MongoDB document hierarchy diagram">
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'hierarchy' ? null : 'hierarchy'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'hierarchy' ? null : 'hierarchy'));
+            }
+          }}
+        >
+          <rect x="24" y="24" width="330" height="142" rx="8" fill={selectedKey === 'hierarchy' ? '#E1E1EF' : '#F4F4F2'} stroke="#1E3A8A" strokeWidth={selectedKey === 'hierarchy' ? '2.5' : '1.5'} />
+          <text x="189" y="50" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+            Terminology Mapping
+          </text>
+          <text x="50" y="80" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="12">
+            SQL Database  →  MongoDB Database
+          </text>
+          <text x="50" y="106" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="12">
+            SQL Table     →  Collection
+          </text>
+          <text x="50" y="132" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="12">
+            SQL Row / Join →  BSON Document / Embed
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'bson' ? null : 'bson'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'bson' ? null : 'bson'));
+            }
+          }}
+        >
+          <rect x="386" y="24" width="350" height="142" rx="8" fill={selectedKey === 'bson' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth={selectedKey === 'bson' ? '2.5' : '1.5'} />
+          <text x="561" y="50" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="14" fontWeight="700">
+            Sample BSON Document
+          </text>
+          <text x="410" y="76" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="11">
+            {'{ _id: ObjectId("65a..."),'}
+          </text>
+          <text x="424" y="98" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="11">
+            {'name: "Anurag", sem: 7,'}
+          </text>
+          <text x="424" y="120" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="11">
+            {'subjects: ["CS701", "CS702(D)"] }'}
+          </text>
+          <text x="561" y="148" textAnchor="middle" fill="#904D00" fontFamily="Instrument Sans, sans-serif" fontSize="11" fontWeight="600">
+            Embedded Arrays &amp; Nested Objects (No Joins)
+          </text>
+        </g>
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function SocialGraphDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    commA: {
+      label: 'Community A (Dense Cluster)',
+      note: 'Exam point: High intra-cluster density—many edges among friends/nodes inside the group.',
+    },
+    bridge: {
+      label: 'Bridge Edge (High Edge Betweenness)',
+      note: 'Exam point: Girvan-Newman calculates Edge Betweenness (number of shortest paths crossing an edge) and removes this bridge first to split communities!',
+    },
+    commB: {
+      label: 'Community B (Dense Cluster)',
+      note: 'Exam point: Removing bridge edges iteratively produces a hierarchical dendrogram of communities.',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: Girvan-Newman Community Detection via Bridge Removal"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 200" className="w-full h-auto" role="img" aria-label="Social network graph community detection diagram">
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'commA' ? null : 'commA'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'commA' ? null : 'commA'));
+            }
+          }}
+        >
+          <ellipse cx="170" cy="105" rx="125" ry="72" fill={selectedKey === 'commA' ? '#E1E1EF' : '#F4F4F2'} stroke="#1E3A8A" strokeWidth="1.5" strokeDasharray="4 4" />
+          <line x1="110" y1="80" x2="180" y2="65" stroke="#00236F" strokeWidth="2" />
+          <line x1="110" y1="80" x2="150" y2="140" stroke="#00236F" strokeWidth="2" />
+          <line x1="180" y1="65" x2="150" y2="140" stroke="#00236F" strokeWidth="2" />
+          <line x1="180" y1="65" x2="235" y2="105" stroke="#00236F" strokeWidth="2" />
+          <line x1="150" y1="140" x2="235" y2="105" stroke="#00236F" strokeWidth="2" />
+          <circle cx="110" cy="80" r="14" fill="#00236F" />
+          <circle cx="180" cy="65" r="14" fill="#00236F" />
+          <circle cx="150" cy="140" r="14" fill="#00236F" />
+          <circle cx="235" cy="105" r="14" fill="#00236F" />
+          <text x="170" y="192" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+            Community 1
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'bridge' ? null : 'bridge'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'bridge' ? null : 'bridge'));
+            }
+          }}
+        >
+          <line x1="249" y1="105" x2="511" y2="105" stroke="#BA1A1A" strokeWidth={selectedKey === 'bridge' ? '4.5' : '3'} strokeDasharray="6 4" />
+          <rect x="305" y="66" width="150" height="32" rx="6" fill={selectedKey === 'bridge' ? '#FFDAD6' : '#FFFFFF'} stroke="#BA1A1A" strokeWidth="1.5" />
+          <text x="380" y="86" textAnchor="middle" fill="#93000A" fontFamily="Space Grotesk, sans-serif" fontSize="11" fontWeight="700">
+            Bridge (Max Betweenness)
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'commB' ? null : 'commB'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'commB' ? null : 'commB'));
+            }
+          }}
+        >
+          <ellipse cx="590" cy="105" rx="125" ry="72" fill={selectedKey === 'commB' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth="1.5" strokeDasharray="4 4" />
+          <line x1="525" y1="105" x2="585" y2="65" stroke="#904D00" strokeWidth="2" />
+          <line x1="525" y1="105" x2="595" y2="142" stroke="#904D00" strokeWidth="2" />
+          <line x1="585" y1="65" x2="650" y2="85" stroke="#904D00" strokeWidth="2" />
+          <line x1="595" y1="142" x2="650" y2="85" stroke="#904D00" strokeWidth="2" />
+          <line x1="585" y1="65" x2="595" y2="142" stroke="#904D00" strokeWidth="2" />
+          <circle cx="525" cy="105" r="14" fill="#904D00" />
+          <circle cx="585" cy="65" r="14" fill="#904D00" />
+          <circle cx="595" cy="142" r="14" fill="#904D00" />
+          <circle cx="650" cy="85" r="14" fill="#904D00" />
+          <text x="590" y="192" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="12" fontWeight="700">
+            Community 2
+          </text>
+        </g>
+      </svg>
+    </DiagramFigure>
+  );
+}
+
+export function RecommenderDiagram() {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  const notes: Record<string, DiagramNote> = {
+    collab: {
+      label: 'Collaborative Filtering (User/Item Ratings Matrix)',
+      note: 'Exam point: Recommends items liked by similar users (User-User) or items similar to what the user liked (Item-Item) using Cosine/Pearson similarity.',
+    },
+    content: {
+      label: 'Content-Based Filtering (Item Feature Profiles)',
+      note: 'Exam point: Builds TF-IDF/tag profiles (genre, director, keywords) for items and matches against a user’s past preference vector.',
+    },
+    hybrid: {
+      label: 'Hybrid Recommender (Solves Cold-Start)',
+      note: 'Exam point: Combines Collaborative + Content-Based filtering (e.g., Netflix/Spotify) to overcome Cold-Start and Matrix Sparsity issues.',
+    },
+  };
+
+  return (
+    <DiagramFigure
+      title="Diagram: Collaborative vs. Content-Based vs. Hybrid Recommenders"
+      selected={selectedKey ? notes[selectedKey] : null}
+      onClear={() => setSelectedKey(null)}
+    >
+      <svg viewBox="0 0 760 180" className="w-full h-auto" role="img" aria-label="Recommender system architectures diagram">
+        <defs>
+          <marker id="bd-rec-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00236F" />
+          </marker>
+        </defs>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'collab' ? null : 'collab'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'collab' ? null : 'collab'));
+            }
+          }}
+        >
+          <rect x="24" y="22" width="220" height="132" rx="8" fill={selectedKey === 'collab' ? '#E1E1EF' : '#F4F4F2'} stroke="#1E3A8A" strokeWidth={selectedKey === 'collab' ? '2.5' : '1.5'} />
+          <text x="134" y="50" textAnchor="middle" fill="#00236F" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Collaborative Filtering
+          </text>
+          <text x="134" y="76" textAnchor="middle" fill="#444651" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Similar Users / Similar Items
+          </text>
+          <text x="134" y="98" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="10.5">
+            Cosine / Pearson Sim
+          </text>
+          <text x="134" y="128" textAnchor="middle" fill="#BA1A1A" fontFamily="Instrument Sans, sans-serif" fontSize="10.5">
+            Issue: Cold-Start &amp; Sparsity
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'content' ? null : 'content'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'content' ? null : 'content'));
+            }
+          }}
+        >
+          <rect x="270" y="22" width="220" height="132" rx="8" fill={selectedKey === 'content' ? '#FFDCC3' : '#FFEDE3'} stroke="#D97707" strokeWidth={selectedKey === 'content' ? '2.5' : '1.5'} />
+          <text x="380" y="50" textAnchor="middle" fill="#4D2600" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Content-Based Filtering
+          </text>
+          <text x="380" y="76" textAnchor="middle" fill="#4D2600" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Item Tags + User Profile
+          </text>
+          <text x="380" y="98" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="10.5">
+            TF-IDF Feature Vectors
+          </text>
+          <text x="380" y="128" textAnchor="middle" fill="#904D00" fontFamily="Instrument Sans, sans-serif" fontSize="10.5">
+            Issue: Overspecialization
+          </text>
+        </g>
+
+        <g
+          className="cursor-pointer"
+          onClick={() => setSelectedKey((p) => (p === 'hybrid' ? null : 'hybrid'))}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSelectedKey((p) => (p === 'hybrid' ? null : 'hybrid'));
+            }
+          }}
+        >
+          <rect x="516" y="22" width="220" height="132" rx="8" fill={selectedKey === 'hybrid' ? '#D1FAE5' : '#ECFDF5'} stroke="#15803D" strokeWidth={selectedKey === 'hybrid' ? '2.5' : '1.5'} />
+          <text x="626" y="50" textAnchor="middle" fill="#14532D" fontFamily="Space Grotesk, sans-serif" fontSize="13" fontWeight="700">
+            Hybrid Engine
+          </text>
+          <text x="626" y="76" textAnchor="middle" fill="#166534" fontFamily="Instrument Sans, sans-serif" fontSize="11">
+            Weighted / Switching Blend
+          </text>
+          <text x="626" y="98" textAnchor="middle" fill="#1A1C1B" fontFamily="Space Mono, monospace" fontSize="10.5">
+            CF + Content Features
+          </text>
+          <text x="626" y="128" textAnchor="middle" fill="#14532D" fontFamily="Instrument Sans, sans-serif" fontSize="10.5" fontWeight="600">
+            Used by Netflix &amp; Amazon
+          </text>
+        </g>
+
+        <line x1="244" y1="88" x2="268" y2="88" stroke="#00236F" strokeWidth="1.5" />
+        <line x1="490" y1="88" x2="514" y2="88" stroke="#00236F" strokeWidth="2" markerEnd="url(#bd-rec-arrow)" />
+      </svg>
+    </DiagramFigure>
+  );
+}
