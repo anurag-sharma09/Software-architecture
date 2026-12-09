@@ -1,44 +1,57 @@
 import { useState } from 'react';
 import {
   SUBJECT_LIST,
+  type ActiveView,
+  type PyqBank,
   type SubjectConfig,
   type SubjectId,
-  type UnitCode,
 } from '../data/syllabusData';
 
 interface SidebarProps {
   activeSubject: SubjectConfig;
-  activeUnitCode: UnitCode;
+  activeView: ActiveView;
+  activePyqBank: PyqBank;
+  selectedPyqCategory: string;
   revisedByKey: Record<string, Set<string>>;
   activeTopicId: string;
   onSelectSubject: (subjectId: SubjectId) => void;
-  onSelectUnit: (unitCode: UnitCode) => void;
+  onSelectView: (view: ActiveView) => void;
+  onSelectPyqCategory: (category: string) => void;
   onResetProgress: () => void;
 }
 
-export function getProgressKey(subjectId: SubjectId, unitCode: UnitCode): string {
-  return `${subjectId}:${unitCode}`;
+export function getProgressKey(subjectId: SubjectId, view: ActiveView): string {
+  return `${subjectId}:${view}`;
 }
 
 export function Sidebar({
   activeSubject,
-  activeUnitCode,
+  activeView,
+  activePyqBank,
+  selectedPyqCategory,
   revisedByKey,
   activeTopicId,
   onSelectSubject,
-  onSelectUnit,
+  onSelectView,
+  onSelectPyqCategory,
   onResetProgress,
 }: SidebarProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeUnitExpanded, setActiveUnitExpanded] = useState(true);
 
-  const activeUnit =
-    activeSubject.units.find((u) => u.code === activeUnitCode) ?? activeSubject.units[0];
+  const isPyqView = activeView === 'PYQ';
+  const activeUnit = isPyqView
+    ? null
+    : (activeSubject.units.find((u) => u.code === activeView) ?? activeSubject.units[0]);
+
   const currentRevisedSet =
-    revisedByKey[getProgressKey(activeSubject.id, activeUnitCode)] ?? new Set<string>();
+    revisedByKey[getProgressKey(activeSubject.id, activeView)] ?? new Set<string>();
   const revisedCount = currentRevisedSet.size;
-  const totalTopics = activeUnit.topics.length;
-  const progressPercent = totalTopics > 0 ? Math.round((revisedCount / totalTopics) * 100) : 0;
+  const totalCount = isPyqView ? activePyqBank.items.length : (activeUnit?.topics.length ?? 0);
+  const progressPercent = totalCount > 0 ? Math.round((revisedCount / totalCount) * 100) : 0;
+
+  const pyqRevisedCount =
+    revisedByKey[getProgressKey(activeSubject.id, 'PYQ')]?.size ?? 0;
 
   return (
     <aside
@@ -151,11 +164,11 @@ export function Sidebar({
       <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between gap-gutter-sm">
           <span className="font-label text-label-md text-light-on-surface-variant">
-            {activeSubject.code} · {activeUnit.code}
+            {activeSubject.code} · {activeView}
           </span>
           <div className="flex items-center gap-gutter-sm">
             <span className="font-label text-label-md text-light-primary tabular-nums">
-              {revisedCount} / {totalTopics} revised
+              {revisedCount} / {totalCount} {isPyqView ? 'done' : 'revised'}
             </span>
             {revisedCount > 0 && (
               <button
@@ -174,7 +187,7 @@ export function Sidebar({
           aria-valuenow={progressPercent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${activeSubject.code} ${activeUnit.code} revision progress`}
+          aria-label={`${activeSubject.code} ${activeView} progress`}
         >
           <div
             className="h-full bg-light-primary transition-all duration-surface-enter"
@@ -183,10 +196,10 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Unit Navigation */}
+      {/* Unit & PYQ Navigation */}
       <nav
         id="sidebar-nav"
-        aria-label="Course Units"
+        aria-label="Course Units and PYQs"
         className={`${mobileNavOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-gutter-md`}
       >
         <div className="flex flex-col gap-gutter-xs">
@@ -195,7 +208,7 @@ export function Sidebar({
           </span>
 
           {activeSubject.units.map((unit) => {
-            const isActiveUnit = unit.code === activeUnitCode;
+            const isActiveUnit = unit.code === activeView;
             const unitRevised =
               revisedByKey[getProgressKey(activeSubject.id, unit.code)] ?? new Set<string>();
 
@@ -269,7 +282,7 @@ export function Sidebar({
                 key={unit.code}
                 type="button"
                 onClick={() => {
-                  onSelectUnit(unit.code);
+                  onSelectView(unit.code);
                   setActiveUnitExpanded(true);
                   setMobileNavOpen(false);
                 }}
@@ -289,6 +302,85 @@ export function Sidebar({
               </button>
             );
           })}
+        </div>
+
+        {/* Solved PYQ Archive */}
+        <div className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+          <span className="font-label text-label-md text-light-on-surface-variant px-gutter-sm">
+            EXAM ARCHIVE
+          </span>
+
+          {isPyqView ? (
+            <div className="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-gutter-sm px-gutter-xs py-gutter-xs">
+                <div className="flex items-center gap-gutter-sm min-w-0">
+                  <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-md shrink-0">
+                    PYQ
+                  </span>
+                  <span className="font-label text-label-lg text-light-primary truncate">
+                    Solved Papers
+                  </span>
+                </div>
+                <span className="text-body-sm text-light-primary font-semibold tabular-nums shrink-0">
+                  {pyqRevisedCount}/{activePyqBank.items.length}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1 px-gutter-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectPyqCategory('All');
+                    setMobileNavOpen(false);
+                  }}
+                  className={`px-2 py-1 rounded text-label-sm font-label cursor-pointer ${
+                    selectedPyqCategory === 'All'
+                      ? 'bg-light-primary text-light-on-primary'
+                      : 'bg-light-surface-container text-light-on-surface-variant hover:text-light-primary'
+                  }`}
+                >
+                  All
+                </button>
+                {activePyqBank.categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      onSelectPyqCategory(cat);
+                      setMobileNavOpen(false);
+                    }}
+                    className={`px-2 py-1 rounded text-label-sm font-label cursor-pointer ${
+                      selectedPyqCategory === cat
+                        ? 'bg-light-primary text-light-on-primary'
+                        : 'bg-light-surface-container text-light-on-surface-variant hover:text-light-primary'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onSelectView('PYQ');
+                setMobileNavOpen(false);
+              }}
+              className="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary hover:bg-light-surface-container text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-gutter-sm min-w-0">
+                <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md shrink-0">
+                  PYQ
+                </span>
+                <span className="font-label text-label-lg text-light-on-surface truncate">
+                  Solved Questions
+                </span>
+              </div>
+              <span className="text-body-sm text-light-on-surface-variant tabular-nums shrink-0">
+                {activePyqBank.items.length}
+              </span>
+            </button>
+          )}
         </div>
       </nav>
 

@@ -2,15 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { BigDataSections } from './components/BigDataSections';
 import { CryptoSections } from './components/CryptoSections';
 import { renderStudyDiagram } from './components/DiagramRegistry';
+import { PyqSection } from './components/PyqSection';
 import { RichUnitRenderer } from './components/RichUnitRenderer';
 import { getProgressKey, Sidebar } from './components/Sidebar';
 import { TopicSections } from './components/TopicSections';
 import { TopToolbar } from './components/TopToolbar';
+import { BIG_DATA_PYQ } from './data/bigDataPyq';
 import { BIG_DATA_UNITS } from './data/bigDataUnits';
+import { CRYPTO_PYQ } from './data/cryptoPyq';
 import { CRYPTO_UNITS } from './data/cryptoUnits';
+import { CS701_PYQ } from './data/cs701Pyq';
 import { CS701_UNITS } from './data/cs701Units';
 import {
   SUBJECTS,
+  type ActiveView,
+  type PyqBank,
   type ReadingMode,
   type SubjectId,
   type UnitCode,
@@ -20,7 +26,13 @@ const LEGACY_CS701_KEY = 'cs701_unit1_revised_topics';
 const LEGACY_V1_KEY = 'rgpv_cs70x_revised_v1';
 const REVISED_V2_KEY = 'rgpv_cs70x_revised_v2';
 const SUBJECT_STORAGE_KEY = 'rgpv_cs70x_active_subject_v1';
-const UNIT_STORAGE_KEY = 'rgpv_cs70x_active_unit_v1';
+const VIEW_STORAGE_KEY = 'rgpv_cs70x_active_unit_v1';
+
+const PYQ_BANKS: Record<SubjectId, PyqBank> = {
+  cs701: CS701_PYQ,
+  cs702d: BIG_DATA_PYQ,
+  cs703a: CRYPTO_PYQ,
+};
 
 function parseStringSet(value: unknown): Set<string> {
   if (Array.isArray(value)) {
@@ -78,10 +90,17 @@ function loadInitialSubject(): SubjectId {
   return 'cs701';
 }
 
-function loadInitialUnit(): UnitCode {
+function loadInitialView(): ActiveView {
   try {
-    const saved = window.localStorage.getItem(UNIT_STORAGE_KEY);
-    if (saved === 'U1' || saved === 'U2' || saved === 'U3' || saved === 'U4' || saved === 'U5') {
+    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    if (
+      saved === 'U1' ||
+      saved === 'U2' ||
+      saved === 'U3' ||
+      saved === 'U4' ||
+      saved === 'U5' ||
+      saved === 'PYQ'
+    ) {
       return saved;
     }
   } catch {
@@ -92,10 +111,10 @@ function loadInitialUnit(): UnitCode {
 
 function Unit1NextFooter({
   nextUnit,
-  onSelectUnit,
+  onSelectView,
 }: {
   nextUnit: { code: UnitCode; shortTitle: string };
-  onSelectUnit: (code: UnitCode) => void;
+  onSelectView: (view: ActiveView) => void;
 }) {
   return (
     <div className="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin pb-gutter-xl">
@@ -105,7 +124,7 @@ function Unit1NextFooter({
       >
         <button
           type="button"
-          onClick={() => onSelectUnit(nextUnit.code)}
+          onClick={() => onSelectView(nextUnit.code)}
           className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer"
         >
           <span className="font-label text-label-lg">
@@ -122,30 +141,35 @@ function Unit1NextFooter({
 
 export default function App() {
   const [activeSubjectId, setActiveSubjectId] = useState<SubjectId>(() => loadInitialSubject());
-  const [activeUnitCode, setActiveUnitCode] = useState<UnitCode>(() => loadInitialUnit());
+  const [activeView, setActiveView] = useState<ActiveView>(() => loadInitialView());
+  const [selectedPyqCategory, setSelectedPyqCategory] = useState<string>('All');
   const [readingMode, setReadingMode] = useState<ReadingMode>('full');
   const [revisedByKey, setRevisedByKey] = useState<Record<string, Set<string>>>(() =>
     loadInitialRevisedByKey(),
   );
 
   const activeSubject = SUBJECTS[activeSubjectId];
+  const activePyqBank = PYQ_BANKS[activeSubjectId];
   const activeUnitSummary =
-    activeSubject.units.find((u) => u.code === activeUnitCode) ?? activeSubject.units[0];
+    activeView === 'PYQ'
+      ? activeSubject.units[0]
+      : (activeSubject.units.find((u) => u.code === activeView) ?? activeSubject.units[0]);
 
   const [activeTopicId, setActiveTopicId] = useState<string>(activeUnitSummary.topics[0].id);
 
-  const progressKey = getProgressKey(activeSubjectId, activeUnitCode);
+  const progressKey = getProgressKey(activeSubjectId, activeView);
   const currentRevisedSet = revisedByKey[progressKey] ?? new Set<string>();
 
   useEffect(() => {
-    document.title = `${activeSubject.code} ${activeUnitCode} · ${activeSubject.shortName} — RGPV Study Guide`;
+    const viewLabel = activeView === 'PYQ' ? 'Solved PYQs' : activeView;
+    document.title = `${activeSubject.code} ${viewLabel} · ${activeSubject.shortName} — RGPV Study Guide`;
     try {
       window.localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubjectId);
-      window.localStorage.setItem(UNIT_STORAGE_KEY, activeUnitCode);
+      window.localStorage.setItem(VIEW_STORAGE_KEY, activeView);
     } catch {
       // Ignore storage write errors
     }
-  }, [activeSubject, activeSubjectId, activeUnitCode]);
+  }, [activeSubject, activeSubjectId, activeView]);
 
   useEffect(() => {
     try {
@@ -162,6 +186,9 @@ export default function App() {
   }, [revisedByKey]);
 
   useEffect(() => {
+    if (activeView === 'PYQ') {
+      return;
+    }
     const sections = document.querySelectorAll<HTMLElement>('[data-topic-section]');
     if (!sections.length || typeof IntersectionObserver === 'undefined') {
       return;
@@ -187,35 +214,39 @@ export default function App() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [activeSubjectId, activeUnitCode]);
+  }, [activeSubjectId, activeView]);
 
   const handleSelectSubject = useCallback((subjectId: SubjectId) => {
     setActiveSubjectId(subjectId);
-    setActiveUnitCode('U1');
+    setSelectedPyqCategory('All');
     setActiveTopicId(SUBJECTS[subjectId].units[0].topics[0].id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSelectUnit = useCallback(
-    (unitCode: UnitCode) => {
-      setActiveUnitCode(unitCode);
-      const unitObj =
-        SUBJECTS[activeSubjectId].units.find((u) => u.code === unitCode) ??
-        SUBJECTS[activeSubjectId].units[0];
-      setActiveTopicId(unitObj.topics[0].id);
+  const handleSelectView = useCallback(
+    (view: ActiveView) => {
+      setActiveView(view);
+      if (view !== 'PYQ') {
+        const unitObj =
+          SUBJECTS[activeSubjectId].units.find((u) => u.code === view) ??
+          SUBJECTS[activeSubjectId].units[0];
+        setActiveTopicId(unitObj.topics[0].id);
+      } else {
+        setSelectedPyqCategory('All');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [activeSubjectId],
   );
 
   const handleToggleRevise = useCallback(
-    (topicId: string) => {
+    (itemId: string) => {
       setRevisedByKey((prev) => {
         const nextSet = new Set(prev[progressKey] ?? []);
-        if (nextSet.has(topicId)) {
-          nextSet.delete(topicId);
+        if (nextSet.has(itemId)) {
+          nextSet.delete(itemId);
         } else {
-          nextSet.add(topicId);
+          nextSet.add(itemId);
         }
         return {
           ...prev,
@@ -233,7 +264,10 @@ export default function App() {
     }));
   }, [progressKey]);
 
-  const unitIndex = activeSubject.units.findIndex((u) => u.code === activeUnitCode);
+  const unitIndex =
+    activeView === 'PYQ'
+      ? -1
+      : activeSubject.units.findIndex((u) => u.code === activeView);
   const prevUnitSummary = unitIndex > 0 ? activeSubject.units[unitIndex - 1] : undefined;
   const nextUnitSummary =
     unitIndex >= 0 && unitIndex < activeSubject.units.length - 1
@@ -241,37 +275,51 @@ export default function App() {
       : undefined;
 
   const richUnitContent =
-    activeUnitCode === 'U1'
+    activeView === 'U1' || activeView === 'PYQ'
       ? null
       : activeSubjectId === 'cs701'
-        ? CS701_UNITS[activeUnitCode]
+        ? CS701_UNITS[activeView]
         : activeSubjectId === 'cs702d'
-          ? BIG_DATA_UNITS[activeUnitCode]
-          : CRYPTO_UNITS[activeUnitCode];
+          ? BIG_DATA_UNITS[activeView]
+          : CRYPTO_UNITS[activeView];
 
   return (
     <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[18rem_1fr] bg-light-surface text-light-on-surface">
       <Sidebar
         activeSubject={activeSubject}
-        activeUnitCode={activeUnitCode}
+        activeView={activeView}
+        activePyqBank={activePyqBank}
+        selectedPyqCategory={selectedPyqCategory}
         revisedByKey={revisedByKey}
         activeTopicId={activeTopicId}
         onSelectSubject={handleSelectSubject}
-        onSelectUnit={handleSelectUnit}
+        onSelectView={handleSelectView}
+        onSelectPyqCategory={setSelectedPyqCategory}
         onResetProgress={handleResetProgress}
       />
 
       <main id="unit-1-top" className="min-w-0 flex flex-col">
         <TopToolbar
           activeSubject={activeSubject}
-          activeUnitCode={activeUnitCode}
+          activeView={activeView}
           readingMode={readingMode}
           onSelectSubject={handleSelectSubject}
-          onSelectUnit={handleSelectUnit}
+          onSelectView={handleSelectView}
           onChangeMode={setReadingMode}
         />
 
-        {activeUnitCode === 'U1' && activeSubjectId === 'cs701' && (
+        {activeView === 'PYQ' && (
+          <PyqSection
+            bank={activePyqBank}
+            readingMode={readingMode}
+            practicedIds={currentRevisedSet}
+            selectedCategory={selectedPyqCategory}
+            onSelectCategory={setSelectedPyqCategory}
+            onTogglePracticed={handleToggleRevise}
+          />
+        )}
+
+        {activeView === 'U1' && activeSubjectId === 'cs701' && (
           <>
             <TopicSections
               readingMode={readingMode}
@@ -281,13 +329,13 @@ export default function App() {
             {nextUnitSummary && (
               <Unit1NextFooter
                 nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectUnit={handleSelectUnit}
+                onSelectView={handleSelectView}
               />
             )}
           </>
         )}
 
-        {activeUnitCode === 'U1' && activeSubjectId === 'cs702d' && (
+        {activeView === 'U1' && activeSubjectId === 'cs702d' && (
           <>
             <BigDataSections
               readingMode={readingMode}
@@ -297,13 +345,13 @@ export default function App() {
             {nextUnitSummary && (
               <Unit1NextFooter
                 nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectUnit={handleSelectUnit}
+                onSelectView={handleSelectView}
               />
             )}
           </>
         )}
 
-        {activeUnitCode === 'U1' && activeSubjectId === 'cs703a' && (
+        {activeView === 'U1' && activeSubjectId === 'cs703a' && (
           <>
             <CryptoSections
               readingMode={readingMode}
@@ -313,7 +361,7 @@ export default function App() {
             {nextUnitSummary && (
               <Unit1NextFooter
                 nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectUnit={handleSelectUnit}
+                onSelectView={handleSelectView}
               />
             )}
           </>
@@ -336,7 +384,7 @@ export default function App() {
                 ? { code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }
                 : undefined
             }
-            onSelectUnit={handleSelectUnit}
+            onSelectUnit={handleSelectView}
           />
         )}
       </main>

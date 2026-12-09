@@ -4,6 +4,29 @@ export type SubjectId = 'cs701' | 'cs702d' | 'cs703a';
 
 export type UnitCode = 'U1' | 'U2' | 'U3' | 'U4' | 'U5';
 
+export type ActiveView = UnitCode | 'PYQ';
+
+export interface PyqItem {
+  id: string;
+  category: string;
+  label: string;
+  question: string;
+  intro?: string;
+  points?: Array<{ lead: string; text: string }>;
+  code?: string;
+  diagramHint?: string;
+  conclusion?: string;
+}
+
+export interface PyqBank {
+  subjectId: SubjectId;
+  title: string;
+  subtitle: string;
+  examTip: string;
+  categories: string[];
+  items: PyqItem[];
+}
+
 export interface TopicNavItem {
   id: string;
   anchor: string;
