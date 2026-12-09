@@ -1,23 +1,30 @@
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Cpu,
   Database,
   FileText,
   Layers,
   Lock,
+  Network,
   Play,
+  Search,
   Sparkles,
+  Target,
   TrendingUp,
 } from 'lucide-react';
 import {
+  getGlobalSearchIndex,
   getPlatformTotals,
   getSubjectTotals,
   SUBJECT_META,
 } from '../data/catalogHelpers';
+import { QUIZ_QUESTIONS } from '../data/quizData';
 import { SUBJECT_LIST, SUBJECTS, type SubjectId } from '../data/syllabusData';
 import { getProgressKey, type RecentVisit } from '../hooks/useLearningStore';
 import type { AppRoute } from './Navbar';
@@ -25,10 +32,19 @@ import type { AppRoute } from './Navbar';
 interface HomePageProps {
   revisedByKey: Record<string, Set<string>>;
   recentVisits: RecentVisit[];
+  onOpenSearch?: () => void;
   onNavigate: (route: AppRoute) => void;
 }
 
-export function HomePage({ revisedByKey, recentVisits, onNavigate }: HomePageProps) {
+export function HomePage({ revisedByKey, recentVisits, onOpenSearch, onNavigate }: HomePageProps) {
+  const [heroQuery, setHeroQuery] = useState('');
+  const searchIndex = useMemo(() => getGlobalSearchIndex(), []);
+  const heroSearchHits = useMemo(() => {
+    const q = heroQuery.trim().toLowerCase();
+    if (!q) return [];
+    return searchIndex.filter((item) => item.searchText.includes(q)).slice(0, 7);
+  }, [heroQuery, searchIndex]);
+
   const totals = getPlatformTotals();
 
   let completedTopics = 0;
@@ -106,23 +122,102 @@ export function HomePage({ revisedByKey, recentVisits, onNavigate }: HomePagePro
             </h1>
 
             <p className="text-base sm:text-lg text-light-on-surface-variant max-w-2xl leading-relaxed">
-              Everything you need to prepare smarter for RGPV VII Semester CSE. Structured unit notes, 29 interactive exam diagrams, and {totals.pyqCount} solved previous year questions in one focused workspace.
+              Interactive unit-wise knowledge mind maps, {totals.topicCount} deep-dive syllabus notes, {totals.diagramCount} zoomable system diagrams, {QUIZ_QUESTIONS.length} practice MCQs, and {totals.pyqCount} solved previous year questions in one focused workspace.
             </p>
+
+            {/* Quick Inline Search Bar */}
+            <div className="relative max-w-xl">
+              <div className="flex items-center gap-2 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant focus-within:border-light-primary px-3.5 py-2.5 shadow-sm">
+                <Search className="w-4 h-4 text-light-primary shrink-0" />
+                <input
+                  type="text"
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder="Search subjects, unit mind maps, RSA, MapReduce, ATAM..."
+                  aria-label="Search subjects and topics"
+                  className="flex-1 bg-transparent text-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none min-w-0"
+                />
+                {onOpenSearch && (
+                  <button
+                    type="button"
+                    onClick={onOpenSearch}
+                    className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-light-surface-container border border-light-outline-variant text-[10px] font-mono text-light-on-surface-variant hover:border-light-primary cursor-pointer shrink-0"
+                  >
+                    Ctrl K
+                  </button>
+                )}
+              </div>
+
+              {heroSearchHits.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-2xl p-2 flex flex-col gap-1 max-h-72 overflow-y-auto">
+                  {heroSearchHits.map((hit) => (
+                    <button
+                      key={hit.id}
+                      type="button"
+                      onClick={() => {
+                        setHeroQuery('');
+                        if (hit.kind === 'Subject') {
+                          onNavigate({ page: 'subject', subjectId: hit.subjectId });
+                        } else if (hit.kind === 'MindMap' && hit.unitCode) {
+                          onNavigate({ page: 'mindmap', subjectId: hit.subjectId, unitCode: hit.unitCode });
+                        } else if (hit.kind === 'PYQ') {
+                          onNavigate({
+                            page: 'pyq',
+                            subjectId: hit.subjectId,
+                            category: hit.pyqCategory ?? 'All',
+                            anchor: hit.anchor,
+                          });
+                        } else if (hit.unitCode) {
+                          onNavigate({
+                            page: 'unit',
+                            subjectId: hit.subjectId,
+                            unitCode: hit.unitCode,
+                            anchor: hit.anchor,
+                          });
+                        }
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-light-surface-container flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-light-on-surface truncate">
+                          {hit.title}
+                        </div>
+                        <div className="text-[11px] text-light-on-surface-variant truncate">
+                          {hit.subtitle}
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-light-primary/12 text-light-primary shrink-0">
+                        {hit.kind}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => onNavigate({ page: 'subjects' })}
+                onClick={() => onNavigate({ page: 'mindmap', subjectId: 'cs701', unitCode: 'U1' })}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white font-semibold text-sm shadow-lg shadow-blue-600/20 hover:opacity-95 transition-opacity cursor-pointer"
               >
-                <span>Explore Subjects</span>
+                <Network className="w-4 h-4" />
+                <span>Explore Mind Maps</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'subjects' })}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-semibold text-sm transition-colors cursor-pointer"
+              >
+                <span>Subjects</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate(continueRoute)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-semibold text-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-semibold text-sm transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 text-light-primary" />
                 <span>
@@ -359,6 +454,151 @@ export function HomePage({ revisedByKey, recentVisits, onNavigate }: HomePagePro
               </motion.article>
             );
           })}
+        </div>
+      </section>
+
+      {/* ==================== EXPLORE UNIT MIND MAPS ==================== */}
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+              Interactive Knowledge Graphs
+            </span>
+            <h2 className="font-headline text-2xl sm:text-3xl font-bold text-light-on-surface mt-1">
+              Explore Mind Maps (15/15 Units)
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'resources' })}
+            className="text-sm font-semibold text-light-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+          >
+            Open Visual Learning Studio <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {SUBJECT_LIST.map((sub) => (
+            <div
+              key={`mm-${sub.id}`}
+              className="rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-light-primary/12 text-light-primary border border-light-primary/25">
+                  {sub.code}
+                </span>
+                <span className="text-xs text-light-on-surface-variant flex items-center gap-1">
+                  <Network className="w-3.5 h-3.5 text-light-secondary" />
+                  5 Interactive Graphs
+                </span>
+              </div>
+              <h3 className="font-headline text-base font-bold text-light-on-surface">
+                {sub.shortName}
+              </h3>
+              <div className="flex flex-col gap-1.5">
+                {sub.units.map((u) => (
+                  <button
+                    key={u.code}
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ page: 'mindmap', subjectId: sub.id, unitCode: u.code })
+                    }
+                    className="w-full text-left px-3 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary text-xs font-medium text-light-on-surface flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                  >
+                    <span className="truncate">
+                      <strong className="font-mono text-light-primary">{u.code}</strong> · {u.shortTitle}
+                    </span>
+                    <span className="text-[11px] font-mono text-light-on-surface-variant shrink-0">
+                      {u.topicCount} branches →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ==================== HIGH-YIELD EXAM TOPICS & QUICK REVISION / PRACTICE ==================== */}
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <h2 className="font-headline text-lg font-bold text-light-on-surface">
+                Important Exam Topics to Master
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'pyq', subjectId: 'all' })}
+              className="text-xs font-semibold text-light-primary hover:underline cursor-pointer"
+            >
+              All {totals.pyqCount} Solved PYQs →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(
+              [
+                { subjectId: 'cs701', unitCode: 'U1', anchor: 'topic-1-6', tag: 'CS701 · U1', title: 'Architecture Business Cycle (ABC)' },
+                { subjectId: 'cs701', unitCode: 'U4', anchor: 'topic-4-1', tag: 'CS701 · U4', title: 'ATAM, CBAM & ADD Evaluation' },
+                { subjectId: 'cs702d', unitCode: 'U2', anchor: 'topic-2-2', tag: 'CS702(D) · U2', title: 'HDFS Architecture & MapReduce' },
+                { subjectId: 'cs702d', unitCode: 'U4', anchor: 'topic-4-2', tag: 'CS702(D) · U4', title: 'CAP Theorem & NoSQL Models' },
+                { subjectId: 'cs703a', unitCode: 'U2', anchor: 'topic-2-3', tag: 'CS703(A) · U2', title: 'RSA & Diffie-Hellman Numericals' },
+                { subjectId: 'cs703a', unitCode: 'U4', anchor: 'topic-4-2', tag: 'CS703(A) · U4', title: 'SSL/TLS Handshake & IEEE 802.11i' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() =>
+                  onNavigate({
+                    page: 'unit',
+                    subjectId: item.subjectId,
+                    unitCode: item.unitCode,
+                    anchor: item.anchor,
+                  })
+                }
+                className="text-left p-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary flex flex-col gap-1 cursor-pointer transition-colors"
+              >
+                <span className="text-[10px] font-mono font-bold text-light-primary">{item.tag}</span>
+                <span className="text-xs sm:text-sm font-semibold text-light-on-surface">{item.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-blue-600/15 via-violet-600/10 to-transparent border border-light-outline-variant p-6 flex flex-col justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-light-secondary">
+              <ClipboardList className="w-4 h-4" />
+              Quick Revision &amp; Practice
+            </span>
+            <h2 className="font-headline text-xl font-bold text-light-on-surface">
+              Test Yourself Before the Exam
+            </h2>
+            <p className="text-xs sm:text-sm text-light-on-surface-variant leading-relaxed">
+              Practice {QUIZ_QUESTIONS.length} unit-wise MCQs with instant explanations &amp; weak-topic recommendations, or jump into Quick Revision sheets &amp; Zoomable Visual Studio diagrams.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'practice', subjectId: 'all', unitCode: 'all' })}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary text-sm font-semibold hover:opacity-95 cursor-pointer"
+            >
+              <Target className="w-4 h-4" />
+              <span>Start Unit-Wise MCQ Quiz ({QUIZ_QUESTIONS.length} Qs)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'resources' })}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface text-sm font-semibold cursor-pointer"
+            >
+              <Layers className="w-4 h-4 text-light-primary" />
+              <span>Open Visual Learning Studio</span>
+            </button>
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Cpu, Database, FileText, Lock, Search } from 'lucide-react';
+import { ArrowRight, Cpu, Database, FileText, Lock, Network, Search } from 'lucide-react';
 import { getSubjectTotals, SUBJECT_META } from '../data/catalogHelpers';
 import { SUBJECT_LIST, type SubjectId } from '../data/syllabusData';
 import { getProgressKey } from '../hooks/useLearningStore';
@@ -161,22 +161,30 @@ export function SubjectsPage({ revisedByKey, onNavigate }: SubjectsPageProps) {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-3 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => onNavigate({ page: 'subject', subjectId: subject.id })}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-light-primary text-light-on-primary text-xs sm:text-sm font-semibold hover:opacity-95 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-xl bg-light-primary text-light-on-primary text-xs font-semibold hover:opacity-95 cursor-pointer"
                     >
-                      <span>Explore Subject</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Dashboard</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: 'mindmap', subjectId: subject.id, unitCode: 'U1' })}
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-xl bg-light-primary/12 border border-light-primary/30 text-light-primary hover:bg-light-primary hover:text-light-on-primary text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Network className="w-3.5 h-3.5 shrink-0" />
+                      <span>Maps</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate({ page: 'pyq', subjectId: subject.id })}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-light-surface-container border border-light-outline-variant hover:border-light-primary text-light-on-surface text-xs sm:text-sm font-semibold cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-xl bg-light-surface-container border border-light-outline-variant hover:border-light-primary text-light-on-surface text-xs font-semibold cursor-pointer"
                     >
-                      <FileText className="w-3.5 h-3.5 text-light-secondary" />
-                      <span>{stats.pyqCount} PYQs</span>
+                      <FileText className="w-3.5 h-3.5 text-light-secondary shrink-0" />
+                      <span>PYQs</span>
                     </button>
                   </div>
                 </div>

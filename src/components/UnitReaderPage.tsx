@@ -11,6 +11,7 @@ import {
   Copy,
   Download,
   FileText,
+  Network,
   Printer,
   Search,
   X,
@@ -427,6 +428,16 @@ ${topicsHtml}
                 Quick Revision
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'mindmap', subjectId, unitCode })}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-primary/12 border border-light-primary/30 hover:bg-light-primary hover:text-light-on-primary text-xs font-semibold text-light-primary transition-colors cursor-pointer"
+              title={`Explore ${unitCode} Interactive Mind Map`}
+            >
+              <Network className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Mind Map</span>
+            </button>
 
             <button
               type="button"

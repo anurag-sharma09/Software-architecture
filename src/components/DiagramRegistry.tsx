@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
 import {
+  AbcFlowchartDiagram,
+  ComponentConnectorDiagram,
+  EvolutionTimelineDiagram,
+  Iso9126Diagram,
+  SpiralModelDiagram,
+} from './TopicDiagrams';
+import {
   BigDataEcosystemDiagram,
   BigDataFiveVsDiagram,
   CapTheoremDiagram,
@@ -30,6 +37,16 @@ import {
 
 export function renderStudyDiagram(diagramId: string): ReactNode {
   switch (diagramId) {
+    case 'cs701-spiral':
+      return <SpiralModelDiagram />;
+    case 'cs701-iso9126':
+      return <Iso9126Diagram />;
+    case 'cs701-evolution':
+      return <EvolutionTimelineDiagram />;
+    case 'cs701-comp-conn':
+      return <ComponentConnectorDiagram />;
+    case 'cs701-abc':
+      return <AbcFlowchartDiagram />;
     case 'bd-5vs':
       return <BigDataFiveVsDiagram />;
     case 'bd-rdbms':

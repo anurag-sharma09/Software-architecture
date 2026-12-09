@@ -7,10 +7,14 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Clock,
   FileText,
   Layers,
+  Network,
+  Play,
   Search,
   Sparkles,
+  Target,
   X,
 } from 'lucide-react';
 import {
@@ -21,14 +25,16 @@ import {
   SUBJECT_META,
 } from '../data/catalogHelpers';
 import { SUBJECT_DEPTH } from '../data/depth';
-import { SUBJECTS, type SubjectId } from '../data/syllabusData';
-import { getProgressKey, type BookmarkItem } from '../hooks/useLearningStore';
+import { SUBJECTS, type SubjectId, type UnitCode } from '../data/syllabusData';
+import { getProgressKey, type BookmarkItem, type RecentVisit } from '../hooks/useLearningStore';
 import type { AppRoute } from './Navbar';
+import { UnitMindMap } from './UnitMindMap';
 
 interface SubjectDashboardProps {
   subjectId: SubjectId;
   revisedByKey: Record<string, Set<string>>;
   bookmarks: BookmarkItem[];
+  recentVisits?: RecentVisit[];
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -36,9 +42,13 @@ export function SubjectDashboard({
   subjectId,
   revisedByKey,
   bookmarks,
+  recentVisits = [],
   onNavigate,
 }: SubjectDashboardProps) {
-  const [activeTab, setActiveTab] = useState<'units' | 'syllabus' | 'important' | 'resources' | 'revision'>('units');
+  const [activeTab, setActiveTab] = useState<
+    'units' | 'mindmaps' | 'syllabus' | 'important' | 'resources' | 'revision'
+  >('units');
+  const [mindMapUnit, setMindMapUnit] = useState<UnitCode>('U1');
   const [subjectSearch, setSubjectSearch] = useState('');
 
   const subject = SUBJECTS[subjectId];
@@ -99,6 +109,8 @@ export function SubjectDashboard({
 
   const subjectBookmarks = bookmarks.filter((b) => b.subjectId === subjectId);
   const importantPyqs = pyqBank.items.filter((item) => repeatedTags.has(item.id)).slice(0, 10);
+  const subjectRecents = recentVisits.filter((v) => v.subjectId === subjectId);
+  const continueVisit = subjectRecents[0];
 
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
@@ -153,14 +165,53 @@ export function SubjectDashboard({
             <strong className="text-light-on-surface">Primary Textbook:</strong> {subject.textbook}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
             <button
               type="button"
-              onClick={() => onNavigate({ page: 'unit', subjectId, unitCode: 'U1' })}
+              onClick={() =>
+                onNavigate(
+                  continueVisit && continueVisit.view !== 'PYQ'
+                    ? {
+                        page: 'unit',
+                        subjectId,
+                        unitCode: continueVisit.view,
+                        anchor: continueVisit.anchor,
+                      }
+                    : { page: 'unit', subjectId, unitCode: 'U1' },
+                )
+              }
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white text-sm font-semibold hover:opacity-95 cursor-pointer"
             >
-              <BookOpen className="w-4 h-4" />
-              <span>Start / Open Unit 1 Notes</span>
+              <Play className="w-4 h-4" />
+              <span>
+                {continueVisit && continueVisit.view !== 'PYQ'
+                  ? `Continue ${continueVisit.view} Notes`
+                  : 'Start Unit 1 Notes'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'mindmap', subjectId, unitCode: 'U1' })}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-light-primary/12 border border-light-primary/30 hover:bg-light-primary hover:text-light-on-primary text-light-primary text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Network className="w-4 h-4" />
+              <span>Mind Maps (U1–U5)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'practice', subjectId, unitCode: 'all' })}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-light-surface-container border border-light-outline-variant hover:border-light-primary text-light-on-surface text-sm font-semibold cursor-pointer"
+            >
+              <Target className="w-4 h-4 text-light-secondary" />
+              <span>Quiz Practice</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'resources' })}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-light-surface-container border border-light-outline-variant hover:border-light-primary text-light-on-surface text-sm font-semibold cursor-pointer"
+            >
+              <Layers className="w-4 h-4 text-light-primary" />
+              <span>Diagrams ({stats.diagramCount})</span>
             </button>
             <button
               type="button"
@@ -168,7 +219,7 @@ export function SubjectDashboard({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-light-surface-container border border-light-outline-variant hover:border-light-primary text-light-on-surface text-sm font-semibold cursor-pointer"
             >
               <FileText className="w-4 h-4 text-light-secondary" />
-              <span>Solved PYQs ({stats.pyqCount})</span>
+              <span>PYQs ({stats.pyqCount})</span>
             </button>
           </div>
         </div>
@@ -334,6 +385,34 @@ export function SubjectDashboard({
         )}
       </div>
 
+      {/* Recently Studied Strip for this Subject */}
+      {subjectRecents.length > 0 && (
+        <div className="rounded-xl bg-light-surface-container-low border border-light-outline-variant px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-light-on-surface-variant">
+            <Clock className="w-4 h-4 text-light-primary" />
+            <span>Recently Studied in {subject.code}:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {subjectRecents.slice(0, 3).map((rec) => (
+              <button
+                key={rec.key}
+                type="button"
+                onClick={() =>
+                  onNavigate(
+                    rec.view === 'PYQ'
+                      ? { page: 'pyq', subjectId }
+                      : { page: 'unit', subjectId, unitCode: rec.view, anchor: rec.anchor },
+                  )
+                }
+                className="px-3 py-1 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-xs font-semibold text-light-on-surface cursor-pointer"
+              >
+                {rec.view} · {rec.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Dashboard Section Tabs */}
       <div
         className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3"
@@ -343,6 +422,7 @@ export function SubjectDashboard({
         {(
           [
             { id: 'units', label: 'Units & Notes (U1–U5)', icon: Layers },
+            { id: 'mindmaps', label: 'Mind Map Explorer', icon: Network },
             { id: 'syllabus', label: 'Full Syllabus Index', icon: BookOpen },
             { id: 'revision', label: 'Quick Revision Hub', icon: ClipboardList },
             { id: 'important', label: `Important & Repeated PYQs (${importantPyqs.length})`, icon: Sparkles },
@@ -415,6 +495,33 @@ export function SubjectDashboard({
                       );
                     })}
                   </ul>
+                  {/* Mini Mind Map Preview */}
+                  <div className="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-light-primary">
+                        <Network className="w-3.5 h-3.5" />
+                        Mind Map Preview
+                      </span>
+                      <span className="text-light-on-surface-variant">
+                        {unit.topics.length} main branches
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {unit.topics.slice(0, 4).map((t) => (
+                        <span
+                          key={t.id}
+                          className="px-2 py-0.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-[10px] font-medium text-light-on-surface-variant truncate max-w-[140px]"
+                        >
+                          {t.shortLabel}
+                        </span>
+                      ))}
+                      {unit.topics.length > 4 && (
+                        <span className="text-[10px] font-mono text-light-primary">
+                          +{unit.topics.length - 4} more
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant">
@@ -430,20 +537,71 @@ export function SubjectDashboard({
                       style={{ width: `${unitPct}%` }}
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigate({ page: 'unit', subjectId, unitCode: unit.code })
-                    }
-                    className="mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-light-primary/12 text-light-primary border border-light-primary/30 hover:bg-light-primary hover:text-light-on-primary text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    <span>Open {unit.code} Detailed Notes</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate({ page: 'unit', subjectId, unitCode: unit.code })
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-light-primary text-light-on-primary text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity cursor-pointer"
+                    >
+                      <span>Start Learning</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate({ page: 'mindmap', subjectId, unitCode: unit.code })
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-light-primary/10 text-light-primary border border-light-primary/30 hover:bg-light-primary hover:text-light-on-primary text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      <Network className="w-3.5 h-3.5" />
+                      <span>Explore Mind Map</span>
+                    </button>
+                  </div>
                 </div>
               </motion.article>
             );
           })}
+        </div>
+      )}
+
+      {/* Tab 1B: Inline Mind Map Explorer */}
+      {activeTab === 'mindmaps' && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {subject.units.map((u) => (
+                <button
+                  key={u.code}
+                  type="button"
+                  onClick={() => setMindMapUnit(u.code)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                    mindMapUnit === u.code
+                      ? 'bg-light-primary text-light-on-primary border-light-primary'
+                      : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:border-light-primary'
+                  }`}
+                >
+                  {u.code} · {u.shortTitle}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({ page: 'mindmap', subjectId, unitCode: mindMapUnit })
+              }
+              className="text-xs font-semibold text-light-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              Open Fullscreen Explorer <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <UnitMindMap
+            subjectId={subjectId}
+            unitCode={mindMapUnit}
+            heightClass="h-[600px]"
+            onNavigate={onNavigate}
+          />
         </div>
       )}
 

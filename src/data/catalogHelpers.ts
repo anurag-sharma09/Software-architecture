@@ -4,6 +4,7 @@ import { CRYPTO_PYQ } from './cryptoPyq';
 import { CRYPTO_UNITS } from './cryptoUnits';
 import { CS701_PYQ } from './cs701Pyq';
 import { CS701_UNITS } from './cs701Units';
+import { SUBJECT_DEPTH } from './depth';
 import {
   SUBJECT_LIST,
   SUBJECTS,
@@ -171,7 +172,7 @@ export function getRepeatedPyqTags(bank: PyqBank): Map<string, string> {
 
 export interface GlobalSearchResult {
   id: string;
-  kind: 'Subject' | 'Unit' | 'Topic' | 'PYQ' | 'Diagram';
+  kind: 'Subject' | 'Unit' | 'MindMap' | 'Topic' | 'PYQ' | 'Diagram';
   subjectId: SubjectId;
   subjectCode: string;
   unitCode?: UnitCode;
@@ -215,6 +216,17 @@ export function getGlobalSearchIndex(): GlobalSearchResult[] {
         searchText: `${subject.code} ${unit.code} ${unit.shortTitle} ${unit.fullTitle}`.toLowerCase(),
       });
 
+      results.push({
+        id: `mindmap-${subject.id}-${unit.code}`,
+        kind: 'MindMap',
+        subjectId: subject.id,
+        subjectCode: subject.code,
+        unitCode: unit.code,
+        title: `${subject.code} ${unit.code} Interactive Mind Map`,
+        subtitle: `${unit.shortTitle} · ${unit.topics.length} branches`,
+        searchText: `${subject.code} ${subject.shortName} ${unit.code} ${unit.shortTitle} mind map knowledge graph`.toLowerCase(),
+      });
+
       // Pull detailed text for U2-U5 if available
       const richUnit =
         unit.code === 'U1'
@@ -227,6 +239,16 @@ export function getGlobalSearchIndex(): GlobalSearchResult[] {
 
       for (const topic of unit.topics) {
         const richTopic = richUnit?.topics.find((t) => t.id === topic.id);
+        const depthTopic = SUBJECT_DEPTH[subject.id]?.[topic.id];
+        const depthExtra = depthTopic
+          ? [
+              depthTopic.introduction.definition,
+              depthTopic.introduction.importance,
+              depthTopic.formula?.expression ?? '',
+              ...depthTopic.examPrep.keyDefinitions,
+              ...depthTopic.examPrep.pointsToRemember,
+            ].join(' ')
+          : '';
         const extra = richTopic
           ? [
               richTopic.intuition ?? '',
@@ -246,7 +268,7 @@ export function getGlobalSearchIndex(): GlobalSearchResult[] {
           anchor: topic.anchor,
           title: topic.title,
           subtitle: `${subject.code} · ${unit.code} (${topic.shortLabel})`,
-          searchText: `${subject.code} ${subject.shortName} ${unit.code} ${topic.shortLabel} ${topic.title} ${extra}`.toLowerCase(),
+          searchText: `${subject.code} ${subject.shortName} ${unit.code} ${topic.shortLabel} ${topic.title} ${extra} ${depthExtra}`.toLowerCase(),
         });
       }
     }

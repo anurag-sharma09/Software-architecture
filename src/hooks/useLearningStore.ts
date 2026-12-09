@@ -33,6 +33,13 @@ export interface StudentProfile {
   examGoal: string;
 }
 
+export interface QuizUnitProgress {
+  answeredIds: string[];
+  correctIds: string[];
+  wrongTopics: Record<string, string>; // questionId -> topicId
+  lastAttemptAt: number;
+}
+
 const THEME_KEY = 'rgpv_cs70x_theme_v1';
 const REVISED_V2_KEY = 'rgpv_cs70x_revised_v2';
 const LEGACY_V1_KEY = 'rgpv_cs70x_revised_v1';
@@ -41,6 +48,7 @@ const BOOKMARKS_KEY = 'rgpv_cs70x_bookmarks_v1';
 const RECENT_KEY = 'rgpv_cs70x_recent_v1';
 const STREAK_KEY = 'rgpv_cs70x_activity_v1';
 const PROFILE_KEY = 'rgpv_cs70x_profile_v1';
+const QUIZ_KEY = 'rgpv_cs70x_quiz_v1';
 
 export function getTodayIsoDate(): string {
   const now = new Date();
@@ -142,6 +150,9 @@ export function useLearningStore() {
   const [profile, setProfile] = useState<StudentProfile>(() =>
     loadJson<StudentProfile>(PROFILE_KEY, DEFAULT_PROFILE),
   );
+  const [quizByKey, setQuizByKey] = useState<Record<string, QuizUnitProgress>>(() =>
+    loadJson<Record<string, QuizUnitProgress>>(QUIZ_KEY, {}),
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -198,6 +209,14 @@ export function useLearningStore() {
     }
   }, [profile]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(QUIZ_KEY, JSON.stringify(quizByKey));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [quizByKey]);
+
   const recordStudyAction = useCallback((weight = 1) => {
     const today = getTodayIsoDate();
     setActivityByDate((prev) => ({
@@ -244,6 +263,56 @@ export function useLearningStore() {
     setBookmarks([]);
     setRecentVisits([]);
     setActivityByDate({});
+    setQuizByKey({});
+  }, []);
+
+  const recordQuizAnswer = useCallback(
+    (subjectId: SubjectId, unitCode: UnitCode, questionId: string, topicId: string, isCorrect: boolean) => {
+      const key = getProgressKey(subjectId, unitCode);
+      setQuizByKey((prev) => {
+        const cur: QuizUnitProgress = prev[key] ?? {
+          answeredIds: [],
+          correctIds: [],
+          wrongTopics: {},
+          lastAttemptAt: Date.now(),
+        };
+        const answeredSet = new Set(cur.answeredIds);
+        answeredSet.add(questionId);
+        const correctSet = new Set(cur.correctIds);
+        const nextWrong = { ...cur.wrongTopics };
+        if (isCorrect) {
+          correctSet.add(questionId);
+          delete nextWrong[questionId];
+        } else {
+          correctSet.delete(questionId);
+          nextWrong[questionId] = topicId;
+        }
+        return {
+          ...prev,
+          [key]: {
+            answeredIds: Array.from(answeredSet),
+            correctIds: Array.from(correctSet),
+            wrongTopics: nextWrong,
+            lastAttemptAt: Date.now(),
+          },
+        };
+      });
+      recordStudyAction(isCorrect ? 2 : 1);
+    },
+    [recordStudyAction],
+  );
+
+  const resetQuizProgress = useCallback((subjectId?: SubjectId, unitCode?: UnitCode) => {
+    if (!subjectId || !unitCode) {
+      setQuizByKey({});
+      return;
+    }
+    const key = getProgressKey(subjectId, unitCode);
+    setQuizByKey((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }, []);
 
   const isBookmarked = useCallback(
@@ -290,5 +359,8 @@ export function useLearningStore() {
     activityByDate,
     profile,
     setProfile,
+    quizByKey,
+    recordQuizAnswer,
+    resetQuizProgress,
   };
 }

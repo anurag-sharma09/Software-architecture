@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, FileText, Layers, Search, Sparkles, X } from 'lucide-react';
+import { BookOpen, FileText, Layers, Network, Search, Sparkles, X } from 'lucide-react';
 import { getGlobalSearchIndex, type GlobalSearchResult } from '../data/catalogHelpers';
 import type { AppRoute } from './Navbar';
 
@@ -49,6 +49,8 @@ export function GlobalSearchModal({ open, onClose, onNavigate }: GlobalSearchMod
       onNavigate({ page: 'subject', subjectId: item.subjectId });
     } else if (item.kind === 'Unit' && item.unitCode) {
       onNavigate({ page: 'unit', subjectId: item.subjectId, unitCode: item.unitCode });
+    } else if (item.kind === 'MindMap' && item.unitCode) {
+      onNavigate({ page: 'mindmap', subjectId: item.subjectId, unitCode: item.unitCode });
     } else if (item.kind === 'Topic' && item.unitCode) {
       onNavigate({
         page: 'unit',
@@ -100,6 +102,7 @@ export function GlobalSearchModal({ open, onClose, onNavigate }: GlobalSearchMod
     'All',
     'Subject',
     'Unit',
+    'MindMap',
     'Topic',
     'PYQ',
     'Diagram',
@@ -111,6 +114,8 @@ export function GlobalSearchModal({ open, onClose, onNavigate }: GlobalSearchMod
         return Sparkles;
       case 'Unit':
         return Layers;
+      case 'MindMap':
+        return Network;
       case 'PYQ':
         return FileText;
       default:

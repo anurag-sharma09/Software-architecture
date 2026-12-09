@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BookmarksPage } from './components/BookmarksPage';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { HomePage } from './components/HomePage';
+import { MindMapsPage } from './components/MindMapsPage';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { PracticePage } from './components/PracticePage';
 import { ProfileModal } from './components/ProfileModal';
 import { ProgressPage } from './components/ProgressPage';
 import { PyqArchivePage } from './components/PyqArchivePage';
@@ -27,8 +29,17 @@ function routeToHash(route: AppRoute): string {
       return `#/subject/${route.subjectId}/${route.unitCode}${
         route.anchor ? `?topic=${encodeURIComponent(route.anchor)}` : ''
       }`;
+    case 'mindmap':
+      return `#/mindmap/${route.subjectId}/${route.unitCode}`;
     case 'resources':
       return '#/resources';
+    case 'practice': {
+      const params = new URLSearchParams();
+      if (route.subjectId && route.subjectId !== 'all') params.set('subject', route.subjectId);
+      if (route.unitCode && route.unitCode !== 'all') params.set('unit', route.unitCode);
+      const qs = params.toString();
+      return `#/practice${qs ? `?${qs}` : ''}`;
+    }
     case 'pyq': {
       const params = new URLSearchParams();
       if (route.subjectId && route.subjectId !== 'all') params.set('subject', route.subjectId);
@@ -56,6 +67,26 @@ function parseHashToRoute(hash: string): AppRoute {
   if (parts[0] === 'resources') return { page: 'resources' };
   if (parts[0] === 'bookmarks') return { page: 'bookmarks' };
   if (parts[0] === 'progress') return { page: 'progress' };
+
+  if (parts[0] === 'mindmap' || parts[0] === 'mindmaps') {
+    const sub = parts[1];
+    const subjectId: SubjectId =
+      sub === 'cs701' || sub === 'cs702d' || sub === 'cs703a' ? sub : 'cs701';
+    const u = parts[2]?.toUpperCase();
+    const unitCode: UnitCode =
+      u === 'U1' || u === 'U2' || u === 'U3' || u === 'U4' || u === 'U5' ? (u as UnitCode) : 'U1';
+    return { page: 'mindmap', subjectId, unitCode };
+  }
+
+  if (parts[0] === 'practice') {
+    const sub = params.get('subject');
+    const u = params.get('unit')?.toUpperCase();
+    const subjectId: SubjectId | 'all' =
+      sub === 'cs701' || sub === 'cs702d' || sub === 'cs703a' ? sub : 'all';
+    const unitCode: UnitCode | 'all' =
+      u === 'U1' || u === 'U2' || u === 'U3' || u === 'U4' || u === 'U5' ? (u as UnitCode) : 'all';
+    return { page: 'practice', subjectId, unitCode };
+  }
 
   if (parts[0] === 'pyq') {
     const sub = params.get('subject');
@@ -140,11 +171,17 @@ export default function App() {
       case 'unit':
         document.title = `${SUBJECTS[route.subjectId].code} ${route.unitCode} Notes — RGPV PrepHub`;
         break;
+      case 'mindmap':
+        document.title = `${SUBJECTS[route.subjectId].code} ${route.unitCode} Mind Map — RGPV PrepHub`;
+        break;
+      case 'practice':
+        document.title = 'Practice Quizzes & MCQs — RGPV PrepHub';
+        break;
       case 'pyq':
         document.title = 'Solved PYQ Archive — RGPV PrepHub';
         break;
       case 'resources':
-        document.title = 'Study Resources & Diagrams — RGPV PrepHub';
+        document.title = 'Visual Learning Studio — RGPV PrepHub';
         break;
       case 'bookmarks':
         document.title = 'Saved Bookmarks — RGPV PrepHub';
@@ -170,7 +207,9 @@ export default function App() {
       ? `subject-${route.subjectId}`
       : route.page === 'unit'
         ? `unit-${route.subjectId}-${route.unitCode}`
-        : route.page;
+        : route.page === 'mindmap'
+          ? `mindmap-${route.subjectId}-${route.unitCode}`
+          : route.page;
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
@@ -198,6 +237,7 @@ export default function App() {
               <HomePage
                 revisedByKey={store.revisedByKey}
                 recentVisits={store.recentVisits}
+                onOpenSearch={() => setSearchOpen(true)}
                 onNavigate={navigate}
               />
             )}
@@ -211,6 +251,28 @@ export default function App() {
                 subjectId={route.subjectId}
                 revisedByKey={store.revisedByKey}
                 bookmarks={store.bookmarks}
+                recentVisits={store.recentVisits}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.page === 'mindmap' && (
+              <MindMapsPage
+                subjectId={route.subjectId}
+                unitCode={route.unitCode}
+                revisedByKey={store.revisedByKey}
+                onRecordVisit={store.recordVisit}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.page === 'practice' && (
+              <PracticePage
+                initialSubject={route.subjectId ?? 'all'}
+                initialUnit={route.unitCode ?? 'all'}
+                quizByKey={store.quizByKey}
+                onRecordAnswer={store.recordQuizAnswer}
+                onResetQuiz={store.resetQuizProgress}
                 onNavigate={navigate}
               />
             )}
@@ -284,8 +346,14 @@ export default function App() {
             <button type="button" onClick={() => navigate({ page: 'subjects' })} className="hover:text-light-primary cursor-pointer">
               Subjects
             </button>
+            <button type="button" onClick={() => navigate({ page: 'mindmap', subjectId: 'cs701', unitCode: 'U1' })} className="hover:text-light-primary cursor-pointer">
+              Mind Maps
+            </button>
             <button type="button" onClick={() => navigate({ page: 'resources' })} className="hover:text-light-primary cursor-pointer">
-              Resources
+              Visual Studio
+            </button>
+            <button type="button" onClick={() => navigate({ page: 'practice', subjectId: 'all', unitCode: 'all' })} className="hover:text-light-primary cursor-pointer">
+              Practice
             </button>
             <button type="button" onClick={() => navigate({ page: 'pyq', subjectId: 'all' })} className="hover:text-light-primary cursor-pointer">
               PYQ Archive

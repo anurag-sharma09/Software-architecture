@@ -8,9 +8,11 @@ import {
   Layers,
   Menu,
   Moon,
+  Network,
   Search,
   Sparkles,
   Sun,
+  Target,
   TrendingUp,
   User,
   X,
@@ -22,7 +24,9 @@ export type AppRoute =
   | { page: 'subjects' }
   | { page: 'subject'; subjectId: 'cs701' | 'cs702d' | 'cs703a' }
   | { page: 'unit'; subjectId: 'cs701' | 'cs702d' | 'cs703a'; unitCode: 'U1' | 'U2' | 'U3' | 'U4' | 'U5'; anchor?: string }
+  | { page: 'mindmap'; subjectId: 'cs701' | 'cs702d' | 'cs703a'; unitCode: 'U1' | 'U2' | 'U3' | 'U4' | 'U5' }
   | { page: 'resources' }
+  | { page: 'practice'; subjectId?: 'cs701' | 'cs702d' | 'cs703a' | 'all'; unitCode?: 'U1' | 'U2' | 'U3' | 'U4' | 'U5' | 'all' }
   | { page: 'pyq'; subjectId?: 'cs701' | 'cs702d' | 'cs703a' | 'all'; category?: string; anchor?: string }
   | { page: 'bookmarks' }
   | { page: 'progress' };
@@ -59,7 +63,9 @@ export function Navbar({
   }> = [
     { key: 'home', label: 'Home', icon: Home, target: { page: 'home' } },
     { key: 'subjects', label: 'Subjects', icon: Compass, target: { page: 'subjects' } },
-    { key: 'resources', label: 'Resources', icon: Layers, target: { page: 'resources' } },
+    { key: 'mindmap', label: 'Mind Maps', icon: Network, target: { page: 'mindmap', subjectId: 'cs701', unitCode: 'U1' } },
+    { key: 'resources', label: 'Studio', icon: Layers, target: { page: 'resources' } },
+    { key: 'practice', label: 'Practice', icon: Target, target: { page: 'practice', subjectId: 'all', unitCode: 'all' } },
     { key: 'pyq', label: 'PYQ', icon: FileText, target: { page: 'pyq', subjectId: 'all' } },
     {
       key: 'bookmarks',

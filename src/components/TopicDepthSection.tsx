@@ -22,7 +22,7 @@ import type {
 } from '../data/syllabusData';
 import { DiagramFigure, type DiagramNote } from './StudyPrimitives';
 
-function SchematicFlowDiagram({
+export function SchematicFlowDiagram({
   title,
   nodes,
   explanation,
