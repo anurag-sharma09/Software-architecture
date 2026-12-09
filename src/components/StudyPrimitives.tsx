@@ -1,4 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { Bookmark, Check, Copy } from 'lucide-react';
+
+export interface TopicActionsContextValue {
+  isBookmarked?: (topicId: string) => boolean;
+  onToggleBookmark?: (topicId: string, title: string) => void;
+  onCopyTopic?: (topicId: string, title: string) => void;
+}
+
+export const TopicActionsContext = createContext<TopicActionsContextValue>({});
 
 export interface DiagramNote {
   label: string;
@@ -76,29 +85,76 @@ export function TopicHeader({
   isRevised: boolean;
   onToggleRevise: (topicId: string) => void;
 }) {
+  const ctx = useContext(TopicActionsContext);
+  const [copied, setCopied] = useState(false);
+
+  const bookmarked = ctx.isBookmarked ? ctx.isBookmarked(topicId) : false;
+
+  const handleCopy = () => {
+    if (ctx.onCopyTopic) {
+      ctx.onCopyTopic(topicId, title);
+    } else {
+      const el = document.querySelector<HTMLElement>(`[data-topic-section="${topicId}"]`);
+      if (el && navigator.clipboard) {
+        navigator.clipboard.writeText(el.innerText).catch(() => {});
+      }
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
   return (
     <div className="flex flex-wrap items-start justify-between gap-gutter-md">
-      <div className="flex flex-col gap-gutter-xs">
+      <div className="flex flex-col gap-gutter-xs min-w-0 flex-1">
         <span className="font-label text-label-md text-light-secondary">{kicker}</span>
         <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
           {title}
         </h2>
       </div>
-      <button
-        type="button"
-        onClick={() => onToggleRevise(topicId)}
-        aria-pressed={isRevised}
-        className={`inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border font-label text-label-lg transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer ${
-          isRevised
-            ? 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant hover:border-light-primary'
-            : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:border-light-primary'
-        }`}
-      >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          {isRevised ? 'check_circle' : 'radio_button_unchecked'}
-        </span>
-        <span>{isRevised ? 'Revised' : 'Mark Revised'}</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+        {ctx.onToggleBookmark && (
+          <button
+            type="button"
+            onClick={() => ctx.onToggleBookmark?.(topicId, title)}
+            aria-pressed={bookmarked}
+            title={bookmarked ? 'Remove bookmark' : 'Bookmark topic'}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+              bookmarked
+                ? 'bg-light-secondary-container text-light-on-secondary-container border-light-secondary/40'
+                : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:border-light-primary hover:text-light-on-surface'
+            }`}
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? 'fill-current' : ''}`} />
+            <span className="hidden sm:inline">{bookmarked ? 'Saved' : 'Save'}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          title="Copy topic notes"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:border-light-primary hover:text-light-on-surface text-xs font-semibold transition-colors cursor-pointer"
+        >
+          {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+          <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onToggleRevise(topicId)}
+          aria-pressed={isRevised}
+          className={`inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-lg border font-label text-label-lg transition-colors duration-state-change whitespace-nowrap shrink-0 cursor-pointer ${
+            isRevised
+              ? 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant hover:border-light-primary'
+              : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:border-light-primary'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            {isRevised ? 'check_circle' : 'radio_button_unchecked'}
+          </span>
+          <span>{isRevised ? 'Completed' : 'Mark Completed'}</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -110,7 +166,7 @@ export function IntuitionCallout({ text }: { text: string }) {
         lightbulb
       </span>
       <div className="flex flex-col gap-gutter-xs">
-        <span className="font-label text-label-lg">How to understand it</span>
+        <span className="font-label text-label-lg">Key Concept &amp; Exam Intuition</span>
         <p className="text-body-md text-pretty">{text}</p>
       </div>
     </div>

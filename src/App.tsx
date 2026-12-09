@@ -1,393 +1,320 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BigDataSections } from './components/BigDataSections';
-import { CryptoSections } from './components/CryptoSections';
-import { renderStudyDiagram } from './components/DiagramRegistry';
-import { PyqSection } from './components/PyqSection';
-import { RichUnitRenderer } from './components/RichUnitRenderer';
-import { getProgressKey, Sidebar } from './components/Sidebar';
-import { TopicSections } from './components/TopicSections';
-import { TopToolbar } from './components/TopToolbar';
-import { BIG_DATA_PYQ } from './data/bigDataPyq';
-import { BIG_DATA_UNITS } from './data/bigDataUnits';
-import { CRYPTO_PYQ } from './data/cryptoPyq';
-import { CRYPTO_UNITS } from './data/cryptoUnits';
-import { CS701_PYQ } from './data/cs701Pyq';
-import { CS701_UNITS } from './data/cs701Units';
-import {
-  SUBJECTS,
-  type ActiveView,
-  type PyqBank,
-  type ReadingMode,
-  type SubjectId,
-  type UnitCode,
-} from './data/syllabusData';
+import { AnimatePresence, motion } from 'motion/react';
+import { BookmarksPage } from './components/BookmarksPage';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { HomePage } from './components/HomePage';
+import { Navbar, type AppRoute } from './components/Navbar';
+import { ProfileModal } from './components/ProfileModal';
+import { ProgressPage } from './components/ProgressPage';
+import { PyqArchivePage } from './components/PyqArchivePage';
+import { ResourcesPage } from './components/ResourcesPage';
+import { SubjectDashboard } from './components/SubjectDashboard';
+import { SubjectsPage } from './components/SubjectsPage';
+import { UnitReaderPage } from './components/UnitReaderPage';
+import { getPlatformTotals } from './data/catalogHelpers';
+import { SUBJECT_LIST, SUBJECTS, type SubjectId, type UnitCode } from './data/syllabusData';
+import { getProgressKey, useLearningStore } from './hooks/useLearningStore';
 
-const LEGACY_CS701_KEY = 'cs701_unit1_revised_topics';
-const LEGACY_V1_KEY = 'rgpv_cs70x_revised_v1';
-const REVISED_V2_KEY = 'rgpv_cs70x_revised_v2';
-const SUBJECT_STORAGE_KEY = 'rgpv_cs70x_active_subject_v1';
-const VIEW_STORAGE_KEY = 'rgpv_cs70x_active_unit_v1';
-
-const PYQ_BANKS: Record<SubjectId, PyqBank> = {
-  cs701: CS701_PYQ,
-  cs702d: BIG_DATA_PYQ,
-  cs703a: CRYPTO_PYQ,
-};
-
-function parseStringSet(value: unknown): Set<string> {
-  if (Array.isArray(value)) {
-    return new Set(value.filter((item): item is string => typeof item === 'string'));
+function routeToHash(route: AppRoute): string {
+  switch (route.page) {
+    case 'home':
+      return '#/';
+    case 'subjects':
+      return '#/subjects';
+    case 'subject':
+      return `#/subject/${route.subjectId}`;
+    case 'unit':
+      return `#/subject/${route.subjectId}/${route.unitCode}${
+        route.anchor ? `?topic=${encodeURIComponent(route.anchor)}` : ''
+      }`;
+    case 'resources':
+      return '#/resources';
+    case 'pyq': {
+      const params = new URLSearchParams();
+      if (route.subjectId && route.subjectId !== 'all') params.set('subject', route.subjectId);
+      if (route.category && route.category !== 'All') params.set('cat', route.category);
+      if (route.anchor) params.set('q', route.anchor);
+      const qs = params.toString();
+      return `#/pyq${qs ? `?${qs}` : ''}`;
+    }
+    case 'bookmarks':
+      return '#/bookmarks';
+    case 'progress':
+      return '#/progress';
   }
-  return new Set();
 }
 
-function loadInitialRevisedByKey(): Record<string, Set<string>> {
-  const result: Record<string, Set<string>> = {};
+function parseHashToRoute(hash: string): AppRoute {
+  const clean = hash.replace(/^#/, '');
+  if (!clean || clean === '/') return { page: 'home' };
 
-  try {
-    const rawV2 = window.localStorage.getItem(REVISED_V2_KEY);
-    if (rawV2) {
-      const parsed = JSON.parse(rawV2) as Record<string, unknown>;
-      if (parsed && typeof parsed === 'object') {
-        for (const [k, v] of Object.entries(parsed)) {
-          result[k] = parseStringSet(v);
-        }
-        return result;
-      }
-    }
+  const [pathPart, queryPart] = clean.split('?');
+  const parts = pathPart.split('/').filter(Boolean);
+  const params = new URLSearchParams(queryPart ?? '');
 
-    const rawV1 = window.localStorage.getItem(LEGACY_V1_KEY);
-    if (rawV1) {
-      const parsed = JSON.parse(rawV1) as Partial<Record<SubjectId, unknown>>;
-      if (parsed && typeof parsed === 'object') {
-        result['cs701:U1'] = parseStringSet(parsed.cs701);
-        result['cs702d:U1'] = parseStringSet(parsed.cs702d);
-        result['cs703a:U1'] = parseStringSet(parsed.cs703a);
-        return result;
-      }
-    }
+  if (parts[0] === 'subjects') return { page: 'subjects' };
+  if (parts[0] === 'resources') return { page: 'resources' };
+  if (parts[0] === 'bookmarks') return { page: 'bookmarks' };
+  if (parts[0] === 'progress') return { page: 'progress' };
 
-    const legacyRaw = window.localStorage.getItem(LEGACY_CS701_KEY);
-    if (legacyRaw) {
-      result['cs701:U1'] = parseStringSet(JSON.parse(legacyRaw));
-    }
-  } catch {
-    // Ignore storage read errors
+  if (parts[0] === 'pyq') {
+    const sub = params.get('subject');
+    const subjectId: SubjectId | 'all' =
+      sub === 'cs701' || sub === 'cs702d' || sub === 'cs703a' ? sub : 'all';
+    return {
+      page: 'pyq',
+      subjectId,
+      category: params.get('cat') ?? 'All',
+      anchor: params.get('q') ?? undefined,
+    };
   }
 
-  return result;
-}
-
-function loadInitialSubject(): SubjectId {
-  try {
-    const saved = window.localStorage.getItem(SUBJECT_STORAGE_KEY);
-    if (saved === 'cs701' || saved === 'cs702d' || saved === 'cs703a') {
-      return saved;
+  if (parts[0] === 'subject') {
+    const sub = parts[1];
+    const subjectId: SubjectId =
+      sub === 'cs701' || sub === 'cs702d' || sub === 'cs703a' ? sub : 'cs701';
+    const u = parts[2]?.toUpperCase();
+    if (u === 'U1' || u === 'U2' || u === 'U3' || u === 'U4' || u === 'U5') {
+      return {
+        page: 'unit',
+        subjectId,
+        unitCode: u as UnitCode,
+        anchor: params.get('topic') ?? undefined,
+      };
     }
-  } catch {
-    // Ignore storage read errors
+    return { page: 'subject', subjectId };
   }
-  return 'cs701';
-}
 
-function loadInitialView(): ActiveView {
-  try {
-    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
-    if (
-      saved === 'U1' ||
-      saved === 'U2' ||
-      saved === 'U3' ||
-      saved === 'U4' ||
-      saved === 'U5' ||
-      saved === 'PYQ'
-    ) {
-      return saved;
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-  return 'U1';
-}
-
-function Unit1NextFooter({
-  nextUnit,
-  onSelectView,
-}: {
-  nextUnit: { code: UnitCode; shortTitle: string };
-  onSelectView: (view: ActiveView) => void;
-}) {
-  return (
-    <div className="max-w-4xl mx-auto w-full px-gutter-lg lg:px-page-margin pb-gutter-xl">
-      <nav
-        aria-label="Unit navigation"
-        className="pt-gutter-lg border-t border-light-outline-variant flex items-center justify-end"
-      >
-        <button
-          type="button"
-          onClick={() => onSelectView(nextUnit.code)}
-          className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer"
-        >
-          <span className="font-label text-label-lg">
-            Next: {nextUnit.code} · {nextUnit.shortTitle}
-          </span>
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_forward
-          </span>
-        </button>
-      </nav>
-    </div>
-  );
+  return { page: 'home' };
 }
 
 export default function App() {
-  const [activeSubjectId, setActiveSubjectId] = useState<SubjectId>(() => loadInitialSubject());
-  const [activeView, setActiveView] = useState<ActiveView>(() => loadInitialView());
-  const [selectedPyqCategory, setSelectedPyqCategory] = useState<string>('All');
-  const [readingMode, setReadingMode] = useState<ReadingMode>('full');
-  const [revisedByKey, setRevisedByKey] = useState<Record<string, Set<string>>>(() =>
-    loadInitialRevisedByKey(),
-  );
+  const store = useLearningStore();
+  const [route, setRoute] = useState<AppRoute>(() => parseHashToRoute(window.location.hash));
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-  const activeSubject = SUBJECTS[activeSubjectId];
-  const activePyqBank = PYQ_BANKS[activeSubjectId];
-  const activeUnitSummary =
-    activeView === 'PYQ'
-      ? activeSubject.units[0]
-      : (activeSubject.units.find((u) => u.code === activeView) ?? activeSubject.units[0]);
-
-  const [activeTopicId, setActiveTopicId] = useState<string>(activeUnitSummary.topics[0].id);
-
-  const progressKey = getProgressKey(activeSubjectId, activeView);
-  const currentRevisedSet = revisedByKey[progressKey] ?? new Set<string>();
-
-  useEffect(() => {
-    const viewLabel = activeView === 'PYQ' ? 'Solved PYQs' : activeView;
-    document.title = `${activeSubject.code} ${viewLabel} · ${activeSubject.shortName} — RGPV Study Guide`;
-    try {
-      window.localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubjectId);
-      window.localStorage.setItem(VIEW_STORAGE_KEY, activeView);
-    } catch {
-      // Ignore storage write errors
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    setRoute(nextRoute);
+    const nextHash = routeToHash(nextRoute);
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
     }
-  }, [activeSubject, activeSubjectId, activeView]);
-
-  useEffect(() => {
-    try {
-      const serialized: Record<string, string[]> = {};
-      for (const [k, setVal] of Object.entries(revisedByKey)) {
-        if (setVal.size > 0) {
-          serialized[k] = Array.from(setVal);
-        }
-      }
-      window.localStorage.setItem(REVISED_V2_KEY, JSON.stringify(serialized));
-    } catch {
-      // Ignore storage write errors
+    if (nextRoute.page !== 'unit' && nextRoute.page !== 'pyq') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [revisedByKey]);
-
-  useEffect(() => {
-    if (activeView === 'PYQ') {
-      return;
-    }
-    const sections = document.querySelectorAll<HTMLElement>('[data-topic-section]');
-    if (!sections.length || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) {
-          const id = visible[0].target.getAttribute('data-topic-section');
-          if (id) {
-            setActiveTopicId(id);
-          }
-        }
-      },
-      {
-        rootMargin: '-96px 0px -60% 0px',
-        threshold: 0.1,
-      },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [activeSubjectId, activeView]);
-
-  const handleSelectSubject = useCallback((subjectId: SubjectId) => {
-    setActiveSubjectId(subjectId);
-    setSelectedPyqCategory('All');
-    setActiveTopicId(SUBJECTS[subjectId].units[0].topics[0].id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSelectView = useCallback(
-    (view: ActiveView) => {
-      setActiveView(view);
-      if (view !== 'PYQ') {
-        const unitObj =
-          SUBJECTS[activeSubjectId].units.find((u) => u.code === view) ??
-          SUBJECTS[activeSubjectId].units[0];
-        setActiveTopicId(unitObj.topics[0].id);
-      } else {
-        setSelectedPyqCategory('All');
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseHashToRoute(window.location.hash));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Global Ctrl+K / Cmd+K search shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [activeSubjectId],
-  );
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
-  const handleToggleRevise = useCallback(
-    (itemId: string) => {
-      setRevisedByKey((prev) => {
-        const nextSet = new Set(prev[progressKey] ?? []);
-        if (nextSet.has(itemId)) {
-          nextSet.delete(itemId);
-        } else {
-          nextSet.add(itemId);
-        }
-        return {
-          ...prev,
-          [progressKey]: nextSet,
-        };
-      });
-    },
-    [progressKey],
-  );
+  // Update dynamic document title
+  useEffect(() => {
+    switch (route.page) {
+      case 'home':
+        document.title = 'RGPV PrepHub — VII-Sem CSE Learning Platform';
+        break;
+      case 'subjects':
+        document.title = 'Subjects Explorer — RGPV PrepHub';
+        break;
+      case 'subject':
+        document.title = `${SUBJECTS[route.subjectId].code} ${SUBJECTS[route.subjectId].shortName} — RGPV PrepHub`;
+        break;
+      case 'unit':
+        document.title = `${SUBJECTS[route.subjectId].code} ${route.unitCode} Notes — RGPV PrepHub`;
+        break;
+      case 'pyq':
+        document.title = 'Solved PYQ Archive — RGPV PrepHub';
+        break;
+      case 'resources':
+        document.title = 'Study Resources & Diagrams — RGPV PrepHub';
+        break;
+      case 'bookmarks':
+        document.title = 'Saved Bookmarks — RGPV PrepHub';
+        break;
+      case 'progress':
+        document.title = 'Study Progress & Streak — RGPV PrepHub';
+        break;
+    }
+  }, [route]);
 
-  const handleResetProgress = useCallback(() => {
-    setRevisedByKey((prev) => ({
-      ...prev,
-      [progressKey]: new Set<string>(),
-    }));
-  }, [progressKey]);
+  const totals = getPlatformTotals();
+  let completedTopicsCount = 0;
+  let practicedPyqCount = 0;
+  for (const sub of SUBJECT_LIST) {
+    for (const u of sub.units) {
+      completedTopicsCount += store.revisedByKey[getProgressKey(sub.id, u.code)]?.size ?? 0;
+    }
+    practicedPyqCount += store.revisedByKey[getProgressKey(sub.id, 'PYQ')]?.size ?? 0;
+  }
 
-  const unitIndex =
-    activeView === 'PYQ'
-      ? -1
-      : activeSubject.units.findIndex((u) => u.code === activeView);
-  const prevUnitSummary = unitIndex > 0 ? activeSubject.units[unitIndex - 1] : undefined;
-  const nextUnitSummary =
-    unitIndex >= 0 && unitIndex < activeSubject.units.length - 1
-      ? activeSubject.units[unitIndex + 1]
-      : undefined;
-
-  const richUnitContent =
-    activeView === 'U1' || activeView === 'PYQ'
-      ? null
-      : activeSubjectId === 'cs701'
-        ? CS701_UNITS[activeView]
-        : activeSubjectId === 'cs702d'
-          ? BIG_DATA_UNITS[activeView]
-          : CRYPTO_UNITS[activeView];
+  const routeKey =
+    route.page === 'subject'
+      ? `subject-${route.subjectId}`
+      : route.page === 'unit'
+        ? `unit-${route.subjectId}-${route.unitCode}`
+        : route.page;
 
   return (
-    <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[18rem_1fr] bg-light-surface text-light-on-surface">
-      <Sidebar
-        activeSubject={activeSubject}
-        activeView={activeView}
-        activePyqBank={activePyqBank}
-        selectedPyqCategory={selectedPyqCategory}
-        revisedByKey={revisedByKey}
-        activeTopicId={activeTopicId}
-        onSelectSubject={handleSelectSubject}
-        onSelectView={handleSelectView}
-        onSelectPyqCategory={setSelectedPyqCategory}
-        onResetProgress={handleResetProgress}
+    <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
+      <Navbar
+        route={route}
+        theme={store.theme}
+        bookmarkCount={store.bookmarks.length}
+        profile={store.profile}
+        onNavigate={navigate}
+        onOpenSearch={() => setSearchOpen(true)}
+        onToggleTheme={store.toggleTheme}
+        onOpenProfile={() => setProfileOpen(true)}
       />
 
-      <main id="unit-1-top" className="min-w-0 flex flex-col">
-        <TopToolbar
-          activeSubject={activeSubject}
-          activeView={activeView}
-          readingMode={readingMode}
-          onSelectSubject={handleSelectSubject}
-          onSelectView={handleSelectView}
-          onChangeMode={setReadingMode}
-        />
-
-        {activeView === 'PYQ' && (
-          <PyqSection
-            bank={activePyqBank}
-            readingMode={readingMode}
-            practicedIds={currentRevisedSet}
-            selectedCategory={selectedPyqCategory}
-            onSelectCategory={setSelectedPyqCategory}
-            onTogglePracticed={handleToggleRevise}
-          />
-        )}
-
-        {activeView === 'U1' && activeSubjectId === 'cs701' && (
-          <>
-            <TopicSections
-              readingMode={readingMode}
-              revisedTopics={currentRevisedSet}
-              onToggleRevise={handleToggleRevise}
-            />
-            {nextUnitSummary && (
-              <Unit1NextFooter
-                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectView={handleSelectView}
+      <div className="flex-1">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={routeKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+          >
+            {route.page === 'home' && (
+              <HomePage
+                revisedByKey={store.revisedByKey}
+                recentVisits={store.recentVisits}
+                onNavigate={navigate}
               />
             )}
-          </>
-        )}
 
-        {activeView === 'U1' && activeSubjectId === 'cs702d' && (
-          <>
-            <BigDataSections
-              readingMode={readingMode}
-              revisedTopics={currentRevisedSet}
-              onToggleRevise={handleToggleRevise}
-            />
-            {nextUnitSummary && (
-              <Unit1NextFooter
-                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectView={handleSelectView}
+            {route.page === 'subjects' && (
+              <SubjectsPage revisedByKey={store.revisedByKey} onNavigate={navigate} />
+            )}
+
+            {route.page === 'subject' && (
+              <SubjectDashboard
+                subjectId={route.subjectId}
+                revisedByKey={store.revisedByKey}
+                bookmarks={store.bookmarks}
+                onNavigate={navigate}
               />
             )}
-          </>
-        )}
 
-        {activeView === 'U1' && activeSubjectId === 'cs703a' && (
-          <>
-            <CryptoSections
-              readingMode={readingMode}
-              revisedTopics={currentRevisedSet}
-              onToggleRevise={handleToggleRevise}
-            />
-            {nextUnitSummary && (
-              <Unit1NextFooter
-                nextUnit={{ code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }}
-                onSelectView={handleSelectView}
+            {route.page === 'unit' && (
+              <UnitReaderPage
+                subjectId={route.subjectId}
+                unitCode={route.unitCode}
+                initialAnchor={route.anchor}
+                revisedByKey={store.revisedByKey}
+                isBookmarked={store.isBookmarked}
+                onToggleBookmark={store.toggleBookmark}
+                onToggleComplete={(subId, uCode, tid) => store.toggleCompletion(subId, uCode, tid)}
+                onResetUnit={(subId, uCode) => store.resetKeyProgress(subId, uCode)}
+                onRecordVisit={store.recordVisit}
+                onNavigate={navigate}
               />
             )}
-          </>
-        )}
 
-        {richUnitContent && (
-          <RichUnitRenderer
-            unit={richUnitContent}
-            readingMode={readingMode}
-            revisedTopics={currentRevisedSet}
-            onToggleRevise={handleToggleRevise}
-            renderDiagram={renderStudyDiagram}
-            prevUnit={
-              prevUnitSummary
-                ? { code: prevUnitSummary.code, shortTitle: prevUnitSummary.shortTitle }
-                : undefined
-            }
-            nextUnit={
-              nextUnitSummary
-                ? { code: nextUnitSummary.code, shortTitle: nextUnitSummary.shortTitle }
-                : undefined
-            }
-            onSelectUnit={handleSelectView}
-          />
-        )}
-      </main>
+            {route.page === 'pyq' && (
+              <PyqArchivePage
+                initialSubject={route.subjectId ?? 'all'}
+                initialCategory={route.category ?? 'All'}
+                initialAnchor={route.anchor}
+                revisedByKey={store.revisedByKey}
+                isBookmarked={store.isBookmarked}
+                onToggleBookmark={store.toggleBookmark}
+                onTogglePracticed={(subId, qId) => store.toggleCompletion(subId, 'PYQ', qId)}
+                onRecordVisit={store.recordVisit}
+              />
+            )}
+
+            {route.page === 'resources' && <ResourcesPage onNavigate={navigate} />}
+
+            {route.page === 'bookmarks' && (
+              <BookmarksPage
+                bookmarks={store.bookmarks}
+                onToggleBookmark={store.toggleBookmark}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.page === 'progress' && (
+              <ProgressPage
+                revisedByKey={store.revisedByKey}
+                activityByDate={store.activityByDate}
+                onToggleComplete={(subId, uCode, tid) => store.toggleCompletion(subId, uCode, tid)}
+                onResetAll={store.resetAllProgress}
+                onNavigate={navigate}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Footer */}
+      <footer className="border-t border-light-outline-variant bg-light-surface-container-low/70 py-8 px-4 sm:px-6 lg:px-8 no-print">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <div className="font-headline font-bold text-sm text-light-on-surface">
+              RGPV PrepHub · VII-Sem CSE
+            </div>
+            <p className="text-xs text-light-on-surface-variant mt-0.5">
+              {totals.subjectCount} Subjects · {totals.unitCount} Units · {totals.topicCount} Study Topics · {totals.pyqCount} Solved PYQs · {totals.diagramCount} Interactive Diagrams
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-light-on-surface-variant">
+            <button type="button" onClick={() => navigate({ page: 'home' })} className="hover:text-light-primary cursor-pointer">
+              Home
+            </button>
+            <button type="button" onClick={() => navigate({ page: 'subjects' })} className="hover:text-light-primary cursor-pointer">
+              Subjects
+            </button>
+            <button type="button" onClick={() => navigate({ page: 'resources' })} className="hover:text-light-primary cursor-pointer">
+              Resources
+            </button>
+            <button type="button" onClick={() => navigate({ page: 'pyq', subjectId: 'all' })} className="hover:text-light-primary cursor-pointer">
+              PYQ Archive
+            </button>
+            <button type="button" onClick={() => navigate({ page: 'progress' })} className="hover:text-light-primary cursor-pointer">
+              Progress
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <GlobalSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={navigate}
+      />
+
+      <ProfileModal
+        open={profileOpen}
+        profile={store.profile}
+        completedTopicsCount={completedTopicsCount}
+        totalTopicsCount={totals.topicCount}
+        practicedPyqCount={practicedPyqCount}
+        totalPyqCount={totals.pyqCount}
+        bookmarksCount={store.bookmarks.length}
+        onSave={store.setProfile}
+        onResetAll={store.resetAllProgress}
+        onClose={() => setProfileOpen(false)}
+      />
     </div>
   );
 }
