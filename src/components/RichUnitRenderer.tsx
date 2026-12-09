@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import type { ReadingMode, UnitCode, UnitContent } from '../data/syllabusData';
+import type { ReadingMode, SubjectId, UnitCode, UnitContent } from '../data/syllabusData';
 import {
   ExamBlueprintAccordion,
   IntuitionCallout,
   TopicHeader,
 } from './StudyPrimitives';
+import { TopicDepthSlot } from './TopicDepthSlot';
 
 interface RichUnitRendererProps {
+  subjectId: SubjectId;
   unit: UnitContent;
   readingMode: ReadingMode;
   revisedTopics: Set<string>;
@@ -18,6 +20,7 @@ interface RichUnitRendererProps {
 }
 
 export function RichUnitRenderer({
+  subjectId,
   unit,
   readingMode,
   revisedTopics,
@@ -140,6 +143,12 @@ export function RichUnitRenderer({
                 </ul>
               </div>
             )}
+
+            <TopicDepthSlot
+              subjectId={subjectId}
+              topicId={topic.id}
+              readingMode={readingMode}
+            />
 
             {isLast && (
               <ExamBlueprintAccordion

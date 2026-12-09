@@ -27,6 +27,76 @@ export interface PyqBank {
   items: PyqItem[];
 }
 
+export interface SchematicNode {
+  title: string;
+  subtitle: string;
+  note: string;
+  tone?: 'primary' | 'secondary' | 'success';
+}
+
+export interface TopicDepthContent {
+  topicId: string;
+  introduction: {
+    definition: string;
+    importance: string;
+    relevance: string;
+  };
+  detailedSections: Array<{
+    heading: string;
+    paragraphs: string[];
+    bullets?: Array<{ lead: string; text: string }>;
+  }>;
+  workingMechanism?: {
+    title: string;
+    steps: Array<{ step: string; detail: string }>;
+  };
+  diagram?: {
+    title: string;
+    nodes: SchematicNode[];
+    explanation: string;
+  };
+  formula?: {
+    title: string;
+    expression: string;
+    variables: Array<{ symbol: string; meaning: string }>;
+  };
+  codeExample?: {
+    title: string;
+    code: string;
+    lineByLine: Array<{ line: string; explanation: string }>;
+    sampleIO?: string;
+  };
+  examples: {
+    beginner: string;
+    technical: string;
+    numerical?: {
+      problem: string;
+      steps: string[];
+      finalMeaning: string;
+    };
+  };
+  characteristics?: string[];
+  prosCons?: {
+    advantages: string[];
+    disadvantages: string[];
+  };
+  comparisonTable?: {
+    title: string;
+    headers: string[];
+    rows: string[][];
+  };
+  applications: string[];
+  examPrep: {
+    keyDefinitions: string[];
+    pointsToRemember: string[];
+    shortQuestions: Array<{ q: string; a: string }>;
+    longQuestions: Array<{ q: string; outline: string[]; pyqRef?: string }>;
+    practiceProblem?: string;
+    diagramToPractice: string;
+  };
+  relatedTopics: Array<{ unitCode: UnitCode; topicId: string; label: string }>;
+}
+
 export interface TopicNavItem {
   id: string;
   anchor: string;

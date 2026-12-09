@@ -10,6 +10,7 @@ import {
   IntuitionCallout,
   TopicHeader,
 } from './StudyPrimitives';
+import { TopicDepthSlot } from './TopicDepthSlot';
 
 interface CryptoSectionsProps {
   readingMode: ReadingMode;
@@ -78,6 +79,7 @@ export function CryptoSections({
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs703a" topicId="1.1" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.2 ==================== */}
@@ -131,6 +133,7 @@ export function CryptoSections({
             </ul>
           </article>
         </div>
+        <TopicDepthSlot subjectId="cs703a" topicId="1.2" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.3 ==================== */}
@@ -169,6 +172,7 @@ export function CryptoSections({
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs703a" topicId="1.3" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.4 ==================== */}
@@ -242,6 +246,7 @@ export function CryptoSections({
             </ul>
           </article>
         </div>
+        <TopicDepthSlot subjectId="cs703a" topicId="1.4" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.5 ==================== */}
@@ -286,6 +291,7 @@ export function CryptoSections({
             </p>
           </article>
         </div>
+        <TopicDepthSlot subjectId="cs703a" topicId="1.5" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.6 ==================== */}
@@ -305,6 +311,7 @@ export function CryptoSections({
         <IntuitionCallout text="Claude Shannon proposed two properties for strong block ciphers: Confusion (hide the relationship between key and ciphertext using S-boxes) and Diffusion (spread every plaintext bit across many ciphertext bits using permutations/mixing)." />
 
         <FeistelNetworkDiagram />
+        <TopicDepthSlot subjectId="cs703a" topicId="1.6" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.7 ==================== */}
@@ -352,6 +359,8 @@ export function CryptoSections({
             </ul>
           </article>
         </div>
+
+        <TopicDepthSlot subjectId="cs703a" topicId="1.7" readingMode={readingMode} />
 
         <ExamBlueprintAccordion
           title="7-Mark RGPV Exam Answer Blueprint: CS703(A) Unit 1 Strategy"

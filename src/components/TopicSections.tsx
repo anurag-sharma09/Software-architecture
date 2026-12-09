@@ -4,6 +4,7 @@ import {
   IntuitionCallout,
   TopicHeader,
 } from './StudyPrimitives';
+import { TopicDepthSlot } from './TopicDepthSlot';
 import {
   AbcFlowchartDiagram,
   ComponentConnectorDiagram,
@@ -128,6 +129,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
         </div>
 
         {isFull && <SpiralModelDiagram />}
+        <TopicDepthSlot subjectId="cs701" topicId="1.1" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.2 ==================== */}
@@ -166,6 +168,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs701" topicId="1.2" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.3 ==================== */}
@@ -202,6 +205,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
         </div>
 
         <EvolutionTimelineDiagram />
+        <TopicDepthSlot subjectId="cs701" topicId="1.3" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.4 ==================== */}
@@ -259,6 +263,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
         </div>
 
         <ComponentConnectorDiagram />
+        <TopicDepthSlot subjectId="cs701" topicId="1.4" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.5 ==================== */}
@@ -324,6 +329,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
             </ul>
           </article>
         </div>
+        <TopicDepthSlot subjectId="cs701" topicId="1.5" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.6 ==================== */}
@@ -343,6 +349,7 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
         <IntuitionCallout text="Software architecture is a two-way street: business goals, stakeholders, and tech trends shape the architecture — and once the system ships, it changes the company's capabilities, market position, and future architectures." />
 
         <AbcFlowchartDiagram />
+        <TopicDepthSlot subjectId="cs701" topicId="1.6" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.7 ==================== */}
@@ -381,6 +388,8 @@ export function TopicSections({ readingMode, revisedTopics, onToggleRevise }: To
             </p>
           </article>
         </div>
+
+        <TopicDepthSlot subjectId="cs701" topicId="1.7" readingMode={readingMode} />
 
         {/* Pen-Paper Exam Blueprint Accordion */}
         <ExamBlueprintAccordion

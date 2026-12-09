@@ -5,15 +5,20 @@ import {
   Bookmark,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
   FileText,
   Printer,
+  Search,
+  X,
 } from 'lucide-react';
 import { BIG_DATA_UNITS } from '../data/bigDataUnits';
 import { CRYPTO_UNITS } from '../data/cryptoUnits';
 import { CS701_UNITS } from '../data/cs701Units';
+import { SUBJECT_DEPTH } from '../data/depth';
 import {
   SUBJECTS,
   type ReadingMode,
@@ -65,10 +70,30 @@ export function UnitReaderPage({
   const [readingMode, setReadingMode] = useState<ReadingMode>('full');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [floatingCopied, setFloatingCopied] = useState(false);
+  const [unitSearch, setUnitSearch] = useState('');
+  const [expandedUnits, setExpandedUnits] = useState<Set<UnitCode>>(() => new Set([unitCode]));
 
   const subject = SUBJECTS[subjectId];
   const unitSummary = subject.units.find((u) => u.code === unitCode) ?? subject.units[0];
   const [activeTopicId, setActiveTopicId] = useState<string>(unitSummary.topics[0].id);
+
+  useEffect(() => {
+    setExpandedUnits((prev) => {
+      if (prev.has(unitCode)) return prev;
+      const next = new Set(prev);
+      next.add(unitCode);
+      return next;
+    });
+  }, [unitCode]);
+
+  const toggleExpandUnit = (code: UnitCode) => {
+    setExpandedUnits((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  };
 
   const progressKey = getProgressKey(subjectId, unitCode);
   const revisedTopics = revisedByKey[progressKey] ?? new Set<string>();
@@ -170,9 +195,148 @@ export function UnitReaderPage({
         });
       },
       onCopyTopic: (topicId: string) => copyTopicText(topicId),
+      onJumpToTopic: (targetUnit: UnitCode, targetTopicId: string) => {
+        const targetTopic = SUBJECTS[subjectId].units
+          .find((u) => u.code === targetUnit)
+          ?.topics.find((t) => t.id === targetTopicId);
+        if (targetUnit === unitCode && targetTopic?.anchor) {
+          jumpToAnchor(targetTopic.anchor);
+        } else {
+          onNavigate({
+            page: 'unit',
+            subjectId,
+            unitCode: targetUnit,
+            anchor: targetTopic?.anchor,
+          });
+        }
+      },
     }),
-    [isBookmarked, onToggleBookmark, subject.code, subjectId, unitCode, unitSummary.topics],
+    [isBookmarked, onNavigate, onToggleBookmark, subject.code, subjectId, unitCode, unitSummary.topics],
   );
+
+  const subjectSearchMatches = useMemo(() => {
+    const q = unitSearch.trim().toLowerCase();
+    if (!q) return [];
+    const depthMap = SUBJECT_DEPTH[subjectId] ?? {};
+    const hits: { unitCode: UnitCode; topicId: string; title: string; shortLabel: string; anchor: string; snippet: string }[] = [];
+    for (const u of subject.units) {
+      for (const t of u.topics) {
+        const d = depthMap[t.id];
+        const haystack = [
+          t.id,
+          t.title,
+          t.shortLabel,
+          d?.introduction.definition ?? '',
+          d?.introduction.importance ?? '',
+          d?.introduction.relevance ?? '',
+          ...(d?.detailedSections.flatMap((s) => [
+            s.heading,
+            ...s.paragraphs,
+            ...(s.bullets?.map((b) => `${b.lead} ${b.text}`) ?? []),
+          ]) ?? []),
+          ...(d?.examPrep.keyDefinitions ?? []),
+          ...(d?.examPrep.pointsToRemember ?? []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (haystack.includes(q)) {
+          hits.push({
+            unitCode: u.code,
+            topicId: t.id,
+            title: t.title,
+            shortLabel: t.shortLabel,
+            anchor: t.anchor,
+            snippet: d?.introduction.definition.slice(0, 90) ?? '',
+          });
+        }
+      }
+    }
+    return hits.slice(0, 12);
+  }, [subject.units, subjectId, unitSearch]);
+
+  const downloadUnitNotes = () => {
+    const depthMap = SUBJECT_DEPTH[subjectId] ?? {};
+    const esc = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const topicsHtml = unitSummary.topics
+      .map((t) => {
+        const d = depthMap[t.id];
+        if (!d) {
+          return `<section><h2>${esc(t.title)}</h2><p>Topic covered in interactive reader.</p></section>`;
+        }
+        const details = d.detailedSections
+          .map(
+            (sec) =>
+              `<h4>${esc(sec.heading)}</h4>${sec.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}${
+                sec.bullets?.length
+                  ? `<ul>${sec.bullets.map((b) => `<li><strong>${esc(b.lead)}:</strong> ${esc(b.text)}</li>`).join('')}</ul>`
+                  : ''
+              }`,
+          )
+          .join('');
+        const defs = d.examPrep.keyDefinitions
+          .map((def) => `<li>${esc(def)}</li>`)
+          .join('');
+        const shortQs = d.examPrep.shortQuestions
+          .map((q) => `<li><strong>Q:</strong> ${esc(q.q)}<br/><strong>A:</strong> ${esc(q.a)}</li>`)
+          .join('');
+        const longQs = d.examPrep.longQuestions
+          .map(
+            (q) =>
+              `<li><strong>${esc(q.q)}</strong>${q.outline.length ? `<ul>${q.outline.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}</li>`,
+          )
+          .join('');
+        const formulaVars = d.formula?.variables.length
+          ? `<ul>${d.formula.variables.map((v) => `<li><code>${esc(v.symbol)}</code>: ${esc(v.meaning)}</li>`).join('')}</ul>`
+          : '';
+        return `<article style="margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid #cbd5e1;">
+          <h2>${esc(t.title)}</h2>
+          <p><strong>Introduction:</strong> ${esc(d.introduction.definition)} ${esc(d.introduction.importance)} ${esc(d.introduction.relevance)}</p>
+          ${details}
+          ${d.workingMechanism ? `<h4>Working Mechanism (${esc(d.workingMechanism.title)})</h4><ol>${d.workingMechanism.steps.map((s) => `<li><strong>${esc(s.step)}:</strong> ${esc(s.detail)}</li>`).join('')}</ol>` : ''}
+          ${d.formula ? `<h4>Formula (${esc(d.formula.title)})</h4><pre>${esc(d.formula.expression)}</pre>${formulaVars}` : ''}
+          ${d.codeExample ? `<h4>${esc(d.codeExample.title)}</h4><pre>${esc(d.codeExample.code)}</pre>` : ''}
+          ${d.examPrep.keyDefinitions.length ? `<h4>Important Definitions</h4><ul>${defs}</ul>` : ''}
+          ${d.examPrep.shortQuestions.length ? `<h4>Short Questions</h4><ul>${shortQs}</ul>` : ''}
+          ${d.examPrep.longQuestions.length ? `<h4>Long Questions</h4><ul>${longQs}</ul>` : ''}
+        </article>`;
+      })
+      .join('');
+
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${esc(subject.code)} ${esc(unitCode)} - ${esc(unitSummary.fullTitle)}</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; color: #0f172a; line-height: 1.6; }
+  h1, h2 { color: #1e3a8a; }
+  pre { background: #f1f5f9; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>${esc(subject.code)}: ${esc(subject.fullName)}</h1>
+<h2>${esc(unitSummary.fullTitle)}</h2>
+<hr />
+${topicsHtml}
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${subject.code.replace(/[^a-zA-Z0-9]/g, '')}_${unitCode}_Notes.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const unitIndex = subject.units.findIndex((u) => u.code === unitCode);
   const prevUnit = unitIndex > 0 ? subject.units[unitIndex - 1] : undefined;
@@ -266,6 +430,16 @@ export function UnitReaderPage({
 
             <button
               type="button"
+              onClick={downloadUnitNotes}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-xs font-semibold text-light-on-surface cursor-pointer"
+              title="Download formatted HTML study notes for this unit"
+            >
+              <Download className="w-3.5 h-3.5 text-light-primary" />
+              <span className="hidden sm:inline">Download</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-xs font-semibold text-light-on-surface cursor-pointer"
             >
@@ -315,31 +489,147 @@ export function UnitReaderPage({
             )}
           </div>
 
+          {/* In-Subject / In-Unit Quick Search */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={unitSearch}
+              onChange={(e) => setUnitSearch(e.target.value)}
+              placeholder={`Search ${subject.code} topics...`}
+              aria-label={`Search topics in ${subject.code}`}
+              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant focus:border-light-primary focus:outline-none text-xs text-light-on-surface placeholder:text-light-on-surface-variant"
+            />
+            {unitSearch && (
+              <button
+                type="button"
+                onClick={() => setUnitSearch('')}
+                aria-label="Clear topic search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {unitSearch.trim() && (
+            <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-2 flex flex-col gap-1 max-h-64 overflow-y-auto">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-light-on-surface-variant px-1.5 py-0.5">
+                {subjectSearchMatches.length} matches in {subject.code}
+              </span>
+              {subjectSearchMatches.length === 0 ? (
+                <p className="text-xs text-light-on-surface-variant px-1.5 py-2">
+                  No matching topics found.
+                </p>
+              ) : (
+                subjectSearchMatches.map((hit) => (
+                  <button
+                    key={`${hit.unitCode}-${hit.topicId}`}
+                    type="button"
+                    onClick={() => {
+                      if (hit.unitCode === unitCode) {
+                        jumpToAnchor(hit.anchor);
+                      } else {
+                        onNavigate({
+                          page: 'unit',
+                          subjectId,
+                          unitCode: hit.unitCode,
+                          anchor: hit.anchor,
+                        });
+                      }
+                    }}
+                    className="text-left px-2 py-1.5 rounded-lg hover:bg-light-surface-container transition-colors cursor-pointer flex flex-col gap-0.5"
+                  >
+                    <span className="text-[11px] font-semibold text-light-primary truncate">
+                      {hit.unitCode} · {hit.shortLabel}
+                    </span>
+                    {hit.snippet && (
+                      <span className="text-[10px] text-light-on-surface-variant line-clamp-2">
+                        {hit.snippet}...
+                      </span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant px-2 mb-1">
-              Syllabus Units
+              Syllabus Units &amp; Topics
             </span>
             {subject.units.map((u) => {
               const isCurrent = u.code === unitCode;
+              const isExpanded = expandedUnits.has(u.code);
               const uDone = revisedByKey[getProgressKey(subjectId, u.code)]?.size ?? 0;
               return (
-                <button
-                  key={u.code}
-                  type="button"
-                  onClick={() => onNavigate({ page: 'unit', subjectId, unitCode: u.code })}
-                  className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    isCurrent
-                      ? 'bg-light-primary text-light-on-primary'
-                      : 'text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface'
-                  }`}
-                >
-                  <span className="truncate">
-                    {u.code}: {u.shortTitle}
-                  </span>
-                  <span className="tabular-nums opacity-80 shrink-0 ml-1">
-                    {uDone}/{u.topicCount}
-                  </span>
-                </button>
+                <div key={u.code} className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpandUnit(u.code)}
+                      aria-label={isExpanded ? `Collapse ${u.code} topics` : `Expand ${u.code} topics`}
+                      className="p-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container cursor-pointer shrink-0"
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: 'unit', subjectId, unitCode: u.code })}
+                      className={`flex-1 min-w-0 flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        isCurrent
+                          ? 'bg-light-primary text-light-on-primary'
+                          : 'text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {u.code}: {u.shortTitle}
+                      </span>
+                      <span className="tabular-nums opacity-80 shrink-0 ml-1">
+                        {uDone}/{u.topicCount}
+                      </span>
+                    </button>
+                  </div>
+                  {isExpanded && (
+                    <ul className="pl-6 pr-1 py-1 flex flex-col gap-0.5 border-l border-light-outline-variant/60 ml-3">
+                      {u.topics.map((t) => {
+                        const topicDone = revisedByKey[getProgressKey(subjectId, u.code)]?.has(t.id) ?? false;
+                        const isActiveHere = isCurrent && t.id === activeTopicId;
+                        return (
+                          <li key={t.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isCurrent) {
+                                  jumpToAnchor(t.anchor);
+                                } else {
+                                  onNavigate({
+                                    page: 'unit',
+                                    subjectId,
+                                    unitCode: u.code,
+                                    anchor: t.anchor,
+                                  });
+                                }
+                              }}
+                              className={`w-full text-left flex items-center justify-between gap-1.5 px-2 py-1 rounded text-[11px] transition-colors cursor-pointer ${
+                                isActiveHere
+                                  ? 'bg-light-primary/12 text-light-primary font-semibold'
+                                  : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container/60'
+                              }`}
+                            >
+                              <span className="truncate">{t.shortLabel}</span>
+                              {topicDone && <CheckCircle2 className="w-3 h-3 text-success shrink-0" />}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -347,6 +637,63 @@ export function UnitReaderPage({
 
         {/* Main Note Canvas */}
         <main className="min-w-0">
+          {/* Mobile Quick Topic Search */}
+          <div className="lg:hidden pt-4 pb-2 no-print">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={unitSearch}
+                onChange={(e) => setUnitSearch(e.target.value)}
+                placeholder={`Search ${subject.code} topics & exam notes...`}
+                aria-label={`Search topics in ${subject.code}`}
+                className="w-full pl-8 pr-8 py-2 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant focus:border-light-primary focus:outline-none text-xs text-light-on-surface"
+              />
+              {unitSearch && (
+                <button
+                  type="button"
+                  onClick={() => setUnitSearch('')}
+                  aria-label="Clear mobile topic search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            {unitSearch.trim() && (
+              <div className="mt-2 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-2 flex flex-col gap-1 max-h-52 overflow-y-auto">
+                {subjectSearchMatches.length === 0 ? (
+                  <p className="text-xs text-light-on-surface-variant px-2 py-1.5">
+                    No matching topics found.
+                  </p>
+                ) : (
+                  subjectSearchMatches.map((hit) => (
+                    <button
+                      key={`mob-${hit.unitCode}-${hit.topicId}`}
+                      type="button"
+                      onClick={() => {
+                        setUnitSearch('');
+                        if (hit.unitCode === unitCode) {
+                          jumpToAnchor(hit.anchor);
+                        } else {
+                          onNavigate({
+                            page: 'unit',
+                            subjectId,
+                            unitCode: hit.unitCode,
+                            anchor: hit.anchor,
+                          });
+                        }
+                      }}
+                      className="text-left px-2.5 py-1.5 rounded-lg hover:bg-light-surface-container text-xs font-semibold text-light-primary truncate"
+                    >
+                      {hit.unitCode} · {hit.shortLabel}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+
           {unitCode === 'U1' && subjectId === 'cs701' && (
             <TopicSections
               readingMode={readingMode}
@@ -370,6 +717,7 @@ export function UnitReaderPage({
           )}
           {richUnitContent && (
             <RichUnitRenderer
+              subjectId={subjectId}
               unit={richUnitContent}
               readingMode={readingMode}
               revisedTopics={revisedTopics}

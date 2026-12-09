@@ -10,6 +10,7 @@ import {
   IntuitionCallout,
   TopicHeader,
 } from './StudyPrimitives';
+import { TopicDepthSlot } from './TopicDepthSlot';
 
 interface BigDataSectionsProps {
   readingMode: ReadingMode;
@@ -114,6 +115,7 @@ export function BigDataSections({
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs702d" topicId="1.1" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.2 ==================== */}
@@ -158,6 +160,7 @@ export function BigDataSections({
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs702d" topicId="1.2" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.3 ==================== */}
@@ -211,6 +214,7 @@ export function BigDataSections({
         </div>
 
         <RdbmsVsBigDataDiagram />
+        <TopicDepthSlot subjectId="cs702d" topicId="1.3" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.4 ==================== */}
@@ -266,6 +270,7 @@ export function BigDataSections({
             </ul>
           </article>
         </div>
+        <TopicDepthSlot subjectId="cs702d" topicId="1.4" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.5 ==================== */}
@@ -304,6 +309,7 @@ export function BigDataSections({
             </ul>
           </div>
         )}
+        <TopicDepthSlot subjectId="cs702d" topicId="1.5" readingMode={readingMode} />
       </section>
 
       {/* ==================== TOPIC 1.6 ==================== */}
@@ -361,6 +367,8 @@ export function BigDataSections({
             </ul>
           </article>
         </div>
+
+        <TopicDepthSlot subjectId="cs702d" topicId="1.6" readingMode={readingMode} />
 
         <ExamBlueprintAccordion
           title="7-Mark RGPV Exam Answer Blueprint: CS702(D) Unit 1 Strategy"

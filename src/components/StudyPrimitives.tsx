@@ -1,10 +1,13 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Bookmark, Check, Copy } from 'lucide-react';
 
+import type { ReadingMode, SubjectId, UnitCode } from '../data/syllabusData';
+
 export interface TopicActionsContextValue {
   isBookmarked?: (topicId: string) => boolean;
   onToggleBookmark?: (topicId: string, title: string) => void;
   onCopyTopic?: (topicId: string, title: string) => void;
+  onJumpToTopic?: (unitCode: UnitCode, topicId: string) => void;
 }
 
 export const TopicActionsContext = createContext<TopicActionsContextValue>({});
